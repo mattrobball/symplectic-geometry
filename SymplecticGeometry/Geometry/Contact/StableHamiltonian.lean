@@ -427,7 +427,7 @@ theorem stableHamiltonianModel_apply (α : SmoothForm I M ℝ 1) (σ : SmoothFor
       ← smul_eq_mul]
     exact (hasDerivAt_id p.1).mvfderiv_comp_fst_apply u
   rw [stableHamiltonianModel_def, SmoothBundleForm.eval₂_apply, SmoothBundleForm.sub_apply,
-    ContinuousAlternatingMap.sub_apply, ← SmoothBundleForm.eval₂_apply, eval₂_mpullback_snd,
+    sub_apply, ← SmoothBundleForm.eval₂_apply, eval₂_mpullback_snd,
     mextDerivₗ_apply, coe_funSMulₗ g β,
     mextDeriv_fun_smul_apply ((g.contMDiff p).mdifferentiableAt (by simp))
       (β.mdifferentiableAt p), hg, hg, hβ, hβ, hdβ]
@@ -479,7 +479,7 @@ private theorem bilinFormAt_stableHamiltonianModel (α : SmoothForm I M ℝ 1)
     ContinuousLinearEquiv.prodCongr_apply, ContinuousLinearEquiv.refl_symm,
     ContinuousLinearEquiv.coe_refl', id_eq, LinearMap.neg_apply, degreeOneEquiv_coe_apply,
     SmoothBundleForm.eval₂_apply, SmoothBundleForm.sub_apply, SmoothBundleForm.smul_apply,
-    ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.smul_apply,
+    sub_apply, smul_apply,
     bilinFormAt_apply, smul_eq_mul]
   ring
 
@@ -698,7 +698,7 @@ theorem zeroSliceOneForm_apply (hε : 0 < ε) (σ : SmoothTwoForm (𝓘(ℝ).pro
     (x : M) (w : TangentSpace I x) :
     (zeroSliceOneForm hε σ).val x ![w] =
       -σ.bilinFormAt (symmStripMk (abs_zero.trans_lt hε) x) ((1 : ℝ), (0 : E)) ((0 : ℝ), w) := by
-  rw [zeroSliceOneForm, SmoothBundleForm.neg_apply, ContinuousAlternatingMap.neg_apply,
+  rw [zeroSliceOneForm, SmoothBundleForm.neg_apply, neg_apply,
     mpullback_prodMk_zero_timeInterior_apply]
 
 /-- `λ₀` is `-ι₀^*(ι_{∂_r} σ)`, with `ι₀ : x ↦ (0, x)` and `∂_r = (1, 0)`. -/
@@ -708,7 +708,7 @@ theorem coe_zeroSliceOneForm (hε : 0 < ε) (σ : SmoothTwoForm (𝓘(ℝ).prod 
         (RoughForm.interior (fun _ ↦ ((1 : ℝ), (0 : E))) σ.val) := by
   funext x
   refine ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_
-  rw [zeroSliceOneForm_apply, Pi.neg_apply, ContinuousAlternatingMap.neg_apply,
+  rw [zeroSliceOneForm_apply, Pi.neg_apply, neg_apply,
     TauCeti.mpullback_apply_one]
   refine congrArg Neg.neg (((σ.bilinFormAt_apply _ _ _).trans
     (SmoothBundleForm.eval₂_apply _ _ _ _)).trans

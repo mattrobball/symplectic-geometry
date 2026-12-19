@@ -367,8 +367,12 @@ theorem momentWeight_toHom_smul [FiniteDimensional ℝ E] [ConnectedSpace G]
   congr 1
   funext t
   rw [← map_smul, ← C.toHom_mul_expI_mul_inv, smul_smul, inv_mul_cancel_right, mul_smul,
-    h.moment_toHom_smul hμ, Lie.coadjointRepresentation_apply, ← Lie.tangentAd_apply,
-    Lie.tangentAd_inv, LieEquiv.symm_apply_apply]
+    h.moment_toHom_smul hμ, Lie.coadjointRepresentation_apply, ← Lie.tangentAd_apply]
+  have hinv : Lie.tangentAd (I := I) u⁻¹ (Lie.tangentAd (I := I) u ξ) = ξ := by
+    have h1 := map_mul (Lie.tangentAd (I := I)) u⁻¹ u
+    rw [inv_mul_cancel, map_one] at h1
+    exact (DFunLike.congr_fun h1 ξ).symm
+  rw [hinv]
 
 end Weight
 

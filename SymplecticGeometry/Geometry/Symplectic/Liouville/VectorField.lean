@@ -561,7 +561,7 @@ private theorem exists_eval₂_sub_eq_mvfderiv_of_eq_image_closedBall_aux [I.Bou
     rw [hθv,
       SmoothForm.eval₂_mpullback_subtypeVal,
       SmoothForm.eval₂_mpullback_subtypeVal_mpullback, hy, sub_self]
-    exact (congrFun ContinuousAlternatingMap.coe_zero _).symm
+    exact (zero_apply (F := TangentSpace I y [⋀^Fin 1]→L[ℝ] ℝ) _).symm
   -- A ball `B` of radius `ρ₀ > 1` that `ι` maps into `U`, and the restriction of `ι` to `B`, as a
   -- smooth embedding into `U`.
   obtain ⟨ρ₀, hρ₀, hρ₀U⟩ := (U.isOpen.preimage hι.contMDiff.continuous).exists_gt_closedBall_subset

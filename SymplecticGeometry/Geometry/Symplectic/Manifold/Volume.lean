@@ -49,8 +49,8 @@ fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_orientation`: in every dimension,
   the orientation `volumeOrientation` of `σ` is Tau Ceti's other symplectic orientation
   `IsNondegenerate.orientation`.
-* `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm`: on a surface, the
-  symplectic orientation of `σ` is the orientation defined by `σ` as a top form. This is Tau
+* `SymplecticGeometry.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm`: on a surface,
+  the symplectic orientation of `σ` is the orientation defined by `σ` as a top form. This is Tau
   Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.orientation_eq_ofTopForm`, stated for
   `volumeOrientation`, which equals Tau Ceti's `IsNondegenerate.orientation` by
   `volumeOrientation_eq_orientation`.
@@ -135,7 +135,8 @@ theorem IsNondegenerate.volumeOrientation_eq_orientation (h : σ.IsNondegenerate
 /-- **The symplectic orientation of a surface.** On a manifold modelled on a plane, the symplectic
 orientation of a fiberwise nondegenerate two-form `σ` is the orientation on which `σ`, as a
 nowhere-vanishing top form, is positive. -/
-theorem IsNondegenerate.volumeOrientation_eq_ofTopForm (h : σ.IsNondegenerate)
+theorem _root_.SymplecticGeometry.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm
+    (h : σ.IsNondegenerate)
     (hE : finrank ℝ E = 2) :
     h.volumeOrientation (n := 1) hE = Manifold.Orientation.ofTopForm hE σ.val
       (σ.isSmoothForm.of_le zero_le)
@@ -322,7 +323,7 @@ theorem volumeOrientation_sphereVolumeForm {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [Fact (finrank ℝ E = 2 + 1)] (o : Orientation ℝ E (Fin (2 + 1)))
     (h : TauCeti.SmoothTwoForm.IsNondegenerate o.sphereVolumeForm) :
     h.volumeOrientation (n := 1) finrank_euclideanSpace_fin = o.sphereOrientation := by
-  rw [TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm,
+  rw [SymplecticGeometry.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_ofTopForm,
     o.sphereOrientation_eq_ofTopForm]
 
 end Orientation

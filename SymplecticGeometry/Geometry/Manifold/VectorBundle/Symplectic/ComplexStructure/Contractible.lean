@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Cayley
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Map.Topology
 import SymplecticGeometry.Topology.Homotopy.Affine
-import SymplecticGeometry.Topology.Homotopy.Subtype
+public import TauCeti.Topology.Homotopy.DeformationRetract
 
 /-!
 # Tame and compatible structures and forms on a vector bundle: contractibility and the polar map

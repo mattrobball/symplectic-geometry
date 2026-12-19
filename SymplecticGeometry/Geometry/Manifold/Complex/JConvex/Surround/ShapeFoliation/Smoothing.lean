@@ -699,6 +699,56 @@ theorem exists_isOpen_band_strips_subset_of_mem_nhdsSet {ℓ₀ ℓ₁ r₁ r₂
   · rw [abs_le]
     constructor <;> linarith [hx.1.1, hx.1.2]
 
+/-- The gap below the top member: if `χ ℓ r < χ ℓ₁ r` for `ℓ ∈ [ℓ₀, ℓ₁)`, the members over
+`[a, b] ⊆ [ℓ₀, ℓ₁)` lie below `χ ℓ₁` by some `g > 0`, and from some `c ∈ (b, ℓ₁)` on the members
+are within `g / 4` of `χ ℓ₁`. -/
+private theorem exists_gap_of_lt_top {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ a b : ℝ}
+    (hcont : ∀ k ≤ 2, ContinuousOn (fun x : ℝ × ℝ ↦ iteratedDeriv k (χ x.1) x.2)
+      (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂))
+    (htop : ∀ ℓ ∈ Ico ℓ₀ ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ r < χ ℓ₁ r)
+    (hℓa : ℓ₀ ≤ a) (hab : a ≤ b) (hbℓ : b < ℓ₁) :
+    ∃ g > 0, (∀ ℓ ∈ Icc a b, ∀ r ∈ Icc r₁ r₂, χ ℓ r + g ≤ χ ℓ₁ r) ∧
+      ∃ c ∈ Ioo b ℓ₁, ∀ ℓ ∈ Icc c ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ₁ r - g / 4 < χ ℓ r := by
+  have hχcont : ContinuousOn (fun x : ℝ × ℝ ↦ χ x.1 x.2) (Icc ℓ₀ ℓ₁ ×ˢ Icc r₁ r₂) :=
+    ContinuousOn.uncurry_of_iteratedDeriv hcont
+  obtain ⟨g, hg, H⟩ := isCompact_Icc.exists_pos_add_le_of_continuousOn hχcont hbℓ.le
+    fun ℓ hℓ' r hr' ↦ htop ℓ ⟨hℓ'.1, hℓ'.2.trans_lt hbℓ⟩ r hr'
+  obtain ⟨c, hc, hc'⟩ := isCompact_Icc.exists_mem_Ioo_forall_abs_sub_lt_of_continuousOn
+    hχcont (by positivity : 0 < g / 4) (by linarith) hbℓ
+  exact ⟨g, hg, fun ℓ hℓ' ↦ H ℓ ⟨hℓa.trans hℓ'.1, hℓ'.2⟩, c, hc,
+    fun ℓ hℓ' r hr' ↦ by linarith [(abs_lt.1 (hc' ℓ hℓ' r hr')).1]⟩
+
+/-- The raise: a smooth monotone step `q` with values in `[0, κ]`, zero near `ℓ₀ < a₀`, positive
+after `a₀` and with positive derivative on `(a₀, c)`. -/
+private theorem exists_raise {ℓ₀ a₀ c κ : ℝ} (hℓa₀ : ℓ₀ < a₀) (ha₀c : a₀ < c) (hκ : 0 < κ) :
+    ∃ q : ℝ → ℝ, ContDiff ℝ ∞ q ∧ Monotone q ∧ (∀ ℓ, 0 ≤ q ℓ) ∧ (∀ ℓ, q ℓ ≤ κ) ∧
+      q =ᶠ[𝓝 ℓ₀] (fun _ ↦ 0) ∧ (∀ x, a₀ < x → 0 < q x) ∧ ∀ x ∈ Ioo a₀ c, 0 < deriv q x := by
+  obtain ⟨q, hq, hqm, hqI, hqa₀, -, hqpos, hq'⟩ :=
+    Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo ha₀c hκ
+  exact ⟨q, hq, hqm, fun ℓ ↦ (hqI ℓ).1, fun ℓ ↦ (hqI ℓ).2,
+    eventuallyEq_of_mem (Iic_mem_nhds hℓa₀) hqa₀, hqpos, hq'⟩
+
+/-- A family glued from three pieces, each made of `i`-convex shapes with positive `ℓ`-derivative
+on its strip, has the same two properties on the whole rectangle. -/
+private theorem forall_isConvexShapeAt_and_deriv_pos_of_glued {ψ T₀ T T₁ : ℝ → ℝ → ℝ}
+    {ℓ₀ a b ℓ₁ : ℝ} {K : Set ℝ}
+    (hloc : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ K,
+      (x.1 ∈ Icc ℓ₀ a ∧ Function.uncurry ψ =ᶠ[𝓝 x] Function.uncurry T₀) ∨
+      (x.1 ∈ Icc a b ∧ Function.uncurry ψ =ᶠ[𝓝 x] Function.uncurry T) ∨
+      (x.1 ∈ Icc b ℓ₁ ∧ Function.uncurry ψ =ᶠ[𝓝 x] Function.uncurry T₁))
+    (h₀ : ∀ x ∈ Icc ℓ₀ a ×ˢ K, IsConvexShapeAt (T₀ x.1) x.2 ∧ 0 < deriv (fun ℓ ↦ T₀ ℓ x.2) x.1)
+    (h : ∀ x ∈ Icc a b ×ˢ K, IsConvexShapeAt (T x.1) x.2 ∧ 0 < deriv (fun ℓ ↦ T ℓ x.2) x.1)
+    (h₁ : ∀ x ∈ Icc b ℓ₁ ×ˢ K, IsConvexShapeAt (T₁ x.1) x.2 ∧ 0 < deriv (fun ℓ ↦ T₁ ℓ x.2) x.1) :
+    ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ K, IsConvexShapeAt (ψ x.1) x.2 ∧ 0 < deriv (fun ℓ ↦ ψ ℓ x.2) x.1 := by
+  intro x hx
+  rcases hloc x hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact ⟨(h₀ x ⟨h1, hx.2⟩).1.congr_of_eventuallyEq h2.uncurry_left,
+      h2.uncurry_right.deriv_eq ▸ (h₀ x ⟨h1, hx.2⟩).2⟩
+  · exact ⟨(h x ⟨h1, hx.2⟩).1.congr_of_eventuallyEq h2.uncurry_left,
+      h2.uncurry_right.deriv_eq ▸ (h x ⟨h1, hx.2⟩).2⟩
+  · exact ⟨(h₁ x ⟨h1, hx.2⟩).1.congr_of_eventuallyEq h2.uncurry_left,
+      h2.uncurry_right.deriv_eq ▸ (h₁ x ⟨h1, hx.2⟩).2⟩
+
 /-- **A strictly increasing smooth family of `i`-convex shapes with prescribed ends.** Let
 `Q = [ℓ₀, ℓ₁] × [r₁, r₂]` with `0 < r₁`, `ℓ₀ < ℓ₁` and `r₁ < r₂`, and let `E` be the part
 `{ℓ₀, ℓ₁} × [r₁, r₂] ∪ [ℓ₀, ℓ₁] × {r₂}` of its boundary. Let `χ : ℝ → ℝ → ℝ` be a family of
@@ -763,31 +813,17 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
   have hLQ : Icc ℓ₀ a ⊆ Icc ℓ₀ ℓ₁ := Icc_subset_Icc_right (by linarith)
   have hMQ : Icc a b ⊆ Icc ℓ₀ ℓ₁ := Icc_subset_Icc (by linarith) (by linarith)
   have hRQ : Icc b ℓ₁ ⊆ Icc ℓ₀ ℓ₁ := Icc_subset_Icc_left (by linarith)
-  -- The gap `g` between `χ ℓ₁` and the members over `[a, b]`.
-  have hχcont : ContinuousOn (fun x : ℝ × ℝ ↦ χ x.1 x.2) Q :=
-    ContinuousOn.uncurry_of_iteratedDeriv hcont
-  obtain ⟨g, hg, hgap⟩ : ∃ g > 0, ∀ ℓ ∈ Icc a b, ∀ r ∈ Icc r₁ r₂, χ ℓ r + g ≤ χ ℓ₁ r := by
-    obtain ⟨g, hg, H⟩ := isCompact_Icc.exists_pos_add_le_of_continuousOn hχcont hbℓ.le
-      fun ℓ hℓ' r hr' ↦ htop ℓ ⟨hℓ'.1, hℓ'.2.trans_lt hbℓ⟩ r hr'
-    exact ⟨g, hg, fun ℓ hℓ' ↦ H ℓ ⟨(hMQ hℓ').1, hℓ'.2⟩⟩
-  -- The point `c ∈ (b, ℓ₁)` from which on the members are within `g / 4` of `χ ℓ₁`.
-  obtain ⟨c, ⟨hbc, hcℓ⟩, hc'⟩ := isCompact_Icc.exists_mem_Ioo_forall_abs_sub_lt_of_continuousOn
-    hχcont (by positivity : 0 < g / 4) (by linarith) hbℓ
-  have hnearℓ₁ : ∀ ℓ ∈ Icc c ℓ₁, ∀ r ∈ Icc r₁ r₂, χ ℓ₁ r - g / 4 < χ ℓ r :=
-    fun ℓ hℓ' r hr' ↦ by linarith [(abs_lt.1 (hc' ℓ hℓ' r hr')).1]
+  -- The gap `g` between `χ ℓ₁` and the members over `[a, b]`, and the point `c ∈ (b, ℓ₁)` from
+  -- which on the members are within `g / 4` of `χ ℓ₁`.
+  obtain ⟨g, hg, hgap, c, ⟨hbc, hcℓ⟩, hnearℓ₁⟩ := exists_gap_of_lt_top hcont htop hℓa.le hab.le hbℓ
   -- The raise `q`, a smooth step from `0` at `a₀ = ℓ₀ + s / 4` to `κ` at `c`.
   set κ := min (τ / 4) (g / 4)
   have hκ0 : 0 < κ := by positivity
   have hκτ : κ ≤ τ / 4 := min_le_left _ _
   have hκg : κ ≤ g / 4 := min_le_right _ _
   set a₀ := ℓ₀ + s / 4 with ha₀
-  have ha₀c : a₀ < c := by linarith
-  obtain ⟨q, hq, hqm, hqI, hqa₀, -, hqpos, hq'⟩ :=
-    Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo ha₀c hκ0
-  have hq0 : ∀ ℓ, 0 ≤ q ℓ := fun ℓ ↦ (hqI ℓ).1
-  have hqκ : ∀ ℓ, q ℓ ≤ κ := fun ℓ ↦ (hqI ℓ).2
-  have hq₀ : q =ᶠ[𝓝 ℓ₀] fun _ ↦ 0 :=
-    eventuallyEq_of_mem (Iic_mem_nhds (show ℓ₀ < a₀ by linarith)) hqa₀
+  obtain ⟨q, hq, hqm, hq0, hqκ, hq₀, hqpos, hq'⟩ :=
+    exists_raise (show ℓ₀ < a₀ by linarith) (show a₀ < c by linarith) hκ0
   have hqb : 0 < q b := hqpos b (by linarith)
   -- The chain over `[a, b]`, with error `εc`.
   set εc := min (min (q b / 2) (g / 4)) (ε / 4)
@@ -842,28 +878,16 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
   obtain ⟨ψ', hψ's, hloc', hψ'E⟩ := exists_contDiff_forall_eventuallyEq_of_eventuallyEq_Icc
     hℓa.le hab hbℓ.le isCompact_Icc hT₀s hCqs hT₁s hTa hTb hT₀ℓ₀ hT₁ℓ₁
   -- The members of `ψ'` are convex shapes with positive `ℓ`-derivative.
-  have hψ'c : ∀ x ∈ Q, IsConvexShapeAt (ψ' x.1) x.2 := by
-    intro x hx
-    rcases hloc' x hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact (hT₀c x ⟨h1, hx.2⟩).congr_of_eventuallyEq h2.uncurry_left
-    · exact ((hCc x ⟨h1, hx.2⟩).add_const (hq0 x.1)).congr_of_eventuallyEq
-        h2.uncurry_left
-    · exact (hT₁c x ⟨h1, hx.2⟩).congr_of_eventuallyEq h2.uncurry_left
-  have hψ'ℓ : ∀ x ∈ Q, 0 < deriv (fun ℓ ↦ ψ' ℓ x.2) x.1 := by
-    intro x hx
-    rcases hloc' x hx with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [h2.uncurry_right.deriv_eq]
-      exact hT₀ℓ x ⟨h1, hx.2⟩
-    · rw [h2.uncurry_right.deriv_eq]
+  have hψ' := forall_isConvexShapeAt_and_deriv_pos_of_glued hloc'
+    (fun x hx ↦ ⟨hT₀c x hx, hT₀ℓ x hx⟩) (fun x hx ↦ ⟨(hCc x hx).add_const (hq0 x.1), by
       have hCd : DifferentiableAt ℝ (fun ℓ ↦ C ℓ x.2) x.1 :=
         ((hCs.comp (contDiff_prodMk_left _)).differentiable (by simp)) x.1
       have hqd : DifferentiableAt ℝ q x.1 := (hq.differentiable (by simp)) x.1
       simp only [hCq]
       rw [deriv_fun_add hCd hqd]
-      exact add_pos_of_nonneg_of_pos (hCℓ x ⟨h1, hx.2⟩)
-        (hq' x.1 ⟨by linarith [h1.1], by linarith [h1.2]⟩)
-    · rw [h2.uncurry_right.deriv_eq]
-      exact hT₁ℓ x ⟨h1, hx.2⟩
+      exact add_pos_of_nonneg_of_pos (hCℓ x hx)
+        (hq' x.1 ⟨by linarith [hx.1.1], by linarith [hx.1.2]⟩)⟩)
+    (fun x hx ↦ ⟨hT₁c x hx, hT₁ℓ x hx⟩)
   -- On the band, `ψ'` is close to `χ`: each piece is close to members of `χ` at most `s` away
   -- in `ℓ`, or to the chain, which is close to `χ`.
   have hclose : ∀ x ∈ Icc ℓ₀ ℓ₁ ×ˢ Icc r₃ r₂, |ψ' x.1 x.2 - χ x.1 x.2| < τ ∧
@@ -949,7 +973,8 @@ theorem exists_shapeFoliation_bounded_below {χ : ℝ → ℝ → ℝ} {ℓ₀ �
           by linarith⟩
   -- The blend with `χ` near `r₂`; it is `χ` near `{ℓ₀, ℓ₁} × [r₁, r₂]`, where `ψ'` is, and it
   -- moves `ψ'` by less than `ε / 2` in value and slope.
-  obtain ⟨hψs, hψc, hψℓ, hψv, hψd⟩ := hblend ψ' hψ's hψ'c hψ'ℓ hclose
+  obtain ⟨hψs, hψc, hψℓ, hψv, hψd⟩ := hblend ψ' hψ's (fun x hx ↦ (hψ' x hx).1)
+    (fun x hx ↦ (hψ' x hx).2) hclose
   refine ⟨fun ℓ r ↦ ρ r * ψ' ℓ r + (1 - ρ r) * χ ℓ r, hψs.mono fun x hx ↦ ?_, hψc, hψℓ,
     blend_eventuallyEq_nhdsSet_union hψ'E hρ0, fun ℓ hℓ ℓ' hℓ' r hr' ↦ ?_,
     fun ℓ hℓ r hr' μ hμ ↦ ?_⟩

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+public import TauCeti.Topology.Algebra.Module.Equiv.Submodule
 
 /-!
 # Continuous linear equivalences between submodules
@@ -31,12 +32,6 @@ namespace ContinuousLinearEquiv
 
 variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [TopologicalSpace M]
   {p q : Submodule R M}
-
-/-- The equivalence `ContinuousLinearEquiv.ofEq p q h` between equal submodules leaves every
-vector of `M` unchanged. -/
-@[simp]
-theorem coe_ofEq_apply (h : p = q) (x : p) : (ofEq p q h x : M) = x :=
-  (rfl)
 
 /-- The inverse of `ContinuousLinearEquiv.ofEq p q h` is
 `ContinuousLinearEquiv.ofEq q p h.symm`. -/

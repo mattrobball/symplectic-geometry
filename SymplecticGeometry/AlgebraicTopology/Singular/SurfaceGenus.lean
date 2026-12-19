@@ -23,7 +23,7 @@ two can merge.
   dimension `3` has genus `0`, since its first rational homology vanishes (Tau Ceti's
   `ModuleCat.finrank_singularHomology_sphere_of_finrank_eq_succ`).
 * `TauCeti.surfaceGenus_sphere`: the case of `S²` in `EuclideanSpace ℝ (Fin 3)`.
-* `TauCeti.HomologicalOrientation.even_finrank_singularHomology_of_odd`: for a compact
+* `TauCeti.HomologicalOrientation.even_finrank_rat_singularHomology_of_odd`: for a compact
   homologically oriented manifold of dimension `n = 2p` with `p` odd, the middle rational Betti
   number `finrank ℚ Hₚ(M; ℚ)` is even. By rational Poincaré duality
   (`TauCeti.HomologicalOrientation.bijective_singularCapLinearMap_fundamentalClassOver`), capping
@@ -70,7 +70,7 @@ theorem surfaceGenus_sphere :
 even.** If `M` is a compact Hausdorff space with charts in a real normed space of dimension `n`
 and a homological orientation, `p` is odd and `p + p = n`, then `Hₚ(M; ℚ)` has even `finrank`
 over `ℚ`. `M` need not be connected. -/
-theorem HomologicalOrientation.even_finrank_singularHomology_of_odd {M E : Type}
+theorem HomologicalOrientation.even_finrank_rat_singularHomology_of_odd {M E : Type}
     [TopologicalSpace M] [T2Space M] [CompactSpace M] [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [ChartedSpace E M] {n p : ℕ} (o : HomologicalOrientation M E n)
     (hn : Module.finrank ℝ E = n) (hp : Odd p) (h : p + p = n) :
@@ -88,7 +88,7 @@ theorem HomologicalOrientation.even_finrank_singularHomology_one {M E : Type}
     (hn : Module.finrank ℝ E = 2) :
     Even (Module.finrank ℚ (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℚ) 1).obj
       (ModuleCat.of ℚ ℚ)).obj (TopCat.of M))) :=
-  o.even_finrank_singularHomology_of_odd hn odd_one rfl
+  o.even_finrank_rat_singularHomology_of_odd hn odd_one rfl
 
 /-- **The Euler characteristic of a closed oriented surface is `2 - 2g`.** If `M` is a compact
 connected Hausdorff space of finite CW type with charts in a real normed space of dimension `2`

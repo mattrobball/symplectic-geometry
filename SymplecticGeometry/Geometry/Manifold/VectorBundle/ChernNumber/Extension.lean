@@ -128,7 +128,7 @@ private theorem exists_extension_of_contMDiff {κ : Type} [Fintype κ] [Decidabl
       simp
     rw [hm]
     exact (doubleClutchingFrame c o hS Ψ hΨ true _).injective ((h₁.trans (hB z v)).trans h₃)
-  rw [ContinuousMap.mul_apply, ContinuousMap.inv_apply, hAB, mul_inv_cancel_right]
+  rw [mul_apply, inv_apply, hAB, mul_inv_cancel_right]
 
 local instance : IsManifold (𝓡 1) ∞ ((𝓡∂ 2).boundary S) := isManifold_boundary S
 
@@ -152,7 +152,7 @@ theorem exists_extension_iff_boundaryMaslovIndex_eq_zero {n : Type*} [Fintype n]
   -- Reindex the matrices by `Fin (card n)`, and make the map smooth.
   let e := Fintype.equivFin n
   let r : C(GLSymplectic n ℝ, GLSymplectic (Fin (Fintype.card n)) ℝ) :=
-    reindexContinuousMulEquiv ℝ e
+    ContinuousMap.ofClass (reindexContinuousMulEquiv ℝ e)
   obtain ⟨Ψ', ⟨F⟩, hΨ'⟩ := (r.comp Ψ).exists_homotopic_contMDiff_symplecticGroup (I := 𝓡 1)
   have h' : o.boundaryMaslovIndex Ψ' = 0 := by
     rw [← o.boundaryMaslovIndex_eq_of_homotopy F, boundaryMaslovIndex_reindex, h]
@@ -166,7 +166,7 @@ theorem exists_extension_iff_boundaryMaslovIndex_eq_zero {n : Type*} [Fintype n]
   obtain ⟨Φ'', G, hG⟩ := hHEP.exists_homotopy_of_restrict
     ((𝓡∂ 2).isClosed_boundary_of_finiteDimensional S) Φ'
     (F.symm.cast (ContinuousMap.ext hΦ').symm rfl)
-  refine ⟨((reindexContinuousMulEquiv ℝ e).symm : C(_, _)).comp Φ'', fun z ↦ ?_⟩
+  refine ⟨(ContinuousMap.ofClass (reindexContinuousMulEquiv ℝ e).symm).comp Φ'', fun z ↦ ?_⟩
   have h₁ : Φ'' z = r (Ψ z) := by
     rw [← G.apply_one, hG 1 z]
     simp

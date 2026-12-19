@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Geometry.Manifold.Algebra.SMul
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
 # Smooth group actions as diffeomorphisms
@@ -110,7 +111,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
 theorem MDifferentiableAt.at_smul_of_map_smul (g : G) (hfg : ∀ z, f (g • z) = g • f z) {y : M}
     (hf : MDifferentiableAt I I' f y) : MDifferentiableAt I I' f (g • y) := by
   rw [← Diffeomorph.constSmul_apply (I := I) (n := 1) g,
-    ← Diffeomorph.mdifferentiableAt_comp_diffeomorph_iff _ one_ne_zero,
+    ← ((Diffeomorph.constSmul I 1 g).isLocalDiffeomorph y).mdifferentiableAt_comp_iff one_ne_zero,
     show f ∘ Diffeomorph.constSmul I 1 g = Diffeomorph.constSmul I' 1 g ∘ f from
       funext fun z ↦ by simpa only [Function.comp_apply, Diffeomorph.constSmul_apply] using hfg z,
     Diffeomorph.mdifferentiableAt_diffeomorph_comp_iff _ one_ne_zero]

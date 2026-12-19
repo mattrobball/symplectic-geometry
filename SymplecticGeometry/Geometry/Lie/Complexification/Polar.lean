@@ -384,7 +384,7 @@ theorem apply_im_mfderiv_inv_mul_mfderiv_expI_mul_toHom [FiniteDimensional ℝ E
     exact (ContinuousLinearMap.comp_apply _ _ y).trans <| (congrArg φ hA).trans <|
       (congrFun (LinearMap.coe_toContinuousLinearMap' _) _).trans <|
       (LinearMap.comp_apply _ _ _).trans <| (congrArg (B η) (C.im_lie_cplx_lieMap η y)).trans <|
-      hl.trans (zero_apply y).symm
+      hl.trans (zero_apply (F := EC →L[ℝ] ℝ) y).symm
   refine (φ.apply_oneSubExpNegDivSelf_apply_of_comp_eq_zero hφ _).trans ?_
   have hd : mfderiv IM 𝓘(ℝ, EC) (fun z ↦ L (ξ z)) z w = L (mfderiv IM 𝓘(ℝ, E) ξ z w) :=
     congrArg (· w) (L.hasMFDerivAt.comp z hξ.hasMFDerivAt).mfderiv

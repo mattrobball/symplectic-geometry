@@ -61,7 +61,8 @@ variable {E H X E' H' Y F : Type*}
   {I : ModelWithCorners ℝ E H} [TopologicalSpace X] [ChartedSpace H X]
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace Y] [ChartedSpace H' Y]
-  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] {k : ℕ}
+  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [ContinuousAdd F] [ContinuousConstSMul ℝ F]
+  {k : ℕ}
 
 /-- The pull-back of a form `φ` on `Y` along an inducing map `f : X → Y`, for instance the
 inclusion of a subset, has compact support when `φ` has compact support contained in the range

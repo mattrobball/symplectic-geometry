@@ -58,11 +58,6 @@ theorem isConnected_opens (C : ConnectedComponents X) : IsConnected (C.opens : S
   rw [coe_opens_mk]
   exact isConnected_connectedComponent
 
-/-- In a locally connected space, each connected component, as an open subspace, is a connected
-space. -/
-instance connectedSpace_opens (C : ConnectedComponents X) : ConnectedSpace C.opens :=
-  isConnected_iff_connectedSpace.mp C.isConnected_opens
-
 end ConnectedComponents
 
 namespace TauCeti

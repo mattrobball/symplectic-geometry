@@ -20,9 +20,9 @@ differentiable at `x` (`TauCeti.RoughForm.mdifferentiableAt_apply_vectorField`).
 rough-form version of Tau Ceti's `TauCeti.SmoothForm.mdifferentiableAt_apply_vectorField`, and
 its proof is the same, through Mathlib's `MDifferentiableAt.continuousAlternatingMap_bundle_apply`.
 
-Taking the `0`-form of a function commutes with addition, negation and subtraction
-(`TauCeti.RoughForm.ofFunction_add`, `TauCeti.RoughForm.ofFunction_neg`,
-`TauCeti.RoughForm.ofFunction_sub`), as Tau Ceti's `TauCeti.RoughForm.ofFunction_smul` says for
+Taking the `0`-form of a function commutes with addition and subtraction
+(`TauCeti.RoughForm.ofFunction_add`, `TauCeti.RoughForm.ofFunction_sub`), as Tau Ceti's
+`TauCeti.RoughForm.ofFunction_neg` and `TauCeti.RoughForm.ofFunction_smul` say for negation and
 scalar multiplication.
 
 ## Main results
@@ -33,8 +33,8 @@ scalar multiplication.
   as the function `y ↦ φ y ![Z y]`.
 * `TauCeti.RoughForm.mdifferentiableAt_apply_two`: the same for a two-form on two vector fields,
   as the function `y ↦ φ y ![A y, B y]`.
-* `TauCeti.RoughForm.ofFunction_add`, `TauCeti.RoughForm.ofFunction_neg`,
-  `TauCeti.RoughForm.ofFunction_sub`: the `0`-form of `f + g`, `-f` and `f - g`.
+* `TauCeti.RoughForm.ofFunction_add`, `TauCeti.RoughForm.ofFunction_sub`: the `0`-form of
+  `f + g` and `f - g`.
 -/
 
 public section
@@ -56,10 +56,6 @@ theorem ofFunction_add [ContinuousAdd F] (f g : M → F) :
   funext fun x ↦ ContinuousAlternatingMap.ext fun v ↦ by simp
 
 variable [IsTopologicalAddGroup F]
-
-/-- The `0`-form of `-f` is minus the `0`-form of `f`. -/
-theorem ofFunction_neg (f : M → F) : ofFunction I (-f) = -ofFunction I f :=
-  funext fun x ↦ ContinuousAlternatingMap.ext fun v ↦ by simp
 
 /-- The `0`-form of a difference of functions is the difference of their `0`-forms. -/
 theorem ofFunction_sub (f g : M → F) :
@@ -86,7 +82,7 @@ theorem mdifferentiableAt_apply_vectorField {φ : RoughForm I M F k}
     (hV : ∀ i, MDifferentiableAt I I.tangent (fun y ↦ (V i y : TangentBundle I M)) x) :
     MDifferentiableAt I 𝓘(ℝ, F) (fun y ↦ φ y (V · y)) x := by
   have h := hφ.continuousAlternatingMap_bundle_apply (b := id) hV
-  simpa using ((mdifferentiableAt_totalSpace _ _).1 h).2
+  simpa using ((mdifferentiableAt_totalSpace_iff _ _).1 h).2
 
 /-- If a rough one-form `φ` is differentiable at `x`, as a section of the bundle of alternating
 maps, then its values `y ↦ φ y ![Z y]` on a vector field `Z` differentiable at `x` form a

@@ -60,9 +60,9 @@ theorem exists_strictMono_tendsto_atTop_subset_range {C : Set α} {a : α}
   let := LinearLocallyFiniteOrder.succOrder S
   let := LinearLocallyFiniteOrder.predOrder S
   set e : S ≃o ℕ := orderIsoNatOfLinearSuccPredArch
-  refine ⟨fun n ↦ e.symm n, Subtype.strictMono_coe _ |>.comp e.symm.strictMono, ?_, ?_,
+  refine ⟨fun n ↦ e.symm n, Subtype.val_strictMono _ |>.comp e.symm.strictMono, ?_, ?_,
     fun x hx ↦ ⟨e ⟨x, Or.inl hx⟩, by simp⟩⟩
-  · refine (Subtype.mono_coe _ |>.comp e.symm.monotone).tendsto_atTop_atTop fun r ↦ ?_
+  · refine (Subtype.val_monotone _ |>.comp e.symm.monotone).tendsto_atTop_atTop fun r ↦ ?_
     obtain ⟨n, hn⟩ := exists_nat_ge (r - a)
     refine ⟨e ⟨a + n, hnS n⟩, ?_⟩
     rw [Function.comp_apply, e.symm_apply_apply]

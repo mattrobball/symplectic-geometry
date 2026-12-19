@@ -313,7 +313,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
   refine ⟨Z, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, i, hi, ?_, hclass⟩
   have hie : (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)) =
-      (ContinuousMap.subtypeVal {x : M | s k x = 0}).comp e :=
+      (ContinuousMap.subtypeVal {x : M | s k x = 0}).comp e.toContinuousMap :=
     ContinuousMap.ext fun _ ↦ by simp [e]
   rw [hie]
   exact (e.toHomotopyEquiv.isWeakHomotopyEquivalence.isNConnected_comp_iff').2 hconn

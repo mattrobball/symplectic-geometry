@@ -60,7 +60,7 @@ bundle, in `TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/ContMDiff.lean` a
 * `TauCeti.SmoothAlmostComplexStructure.trivializationAtFrameTopology`: Tau Ceti's `C^∞` topology
   `TauCeti.SmoothAlmostComplexStructure.frameTopology` on smooth almost complex structures, for
   the preferred trivializations of the endomorphism bundle of `TM`.
-* `TauCeti.SmoothAlmostComplexStructure.pullbackComplexStructure`: the pull-back of a smooth
+* `TauCeti.SmoothAlmostComplexStructure.sgPullbackComplexStructure`: the pull-back of a smooth
   almost complex structure along a smooth map `f`, a smooth complex structure on `f *ᵖ TM`.
 
 ## Main results
@@ -1111,21 +1111,21 @@ at `y` is `J (f y)`: the pull-back `ContMDiffComplexStructure.pullback` of the b
 structure of `J` on the tangent bundle. The map `f` is an element of any type of continuous
 maps, such as a bundled smooth map or a smooth embedding, and the pull-back bundle carries that
 type's structure. -/
-def pullbackComplexStructure (J : SmoothAlmostComplexStructure I M) (f : K)
+def sgPullbackComplexStructure (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) :
     ContMDiffComplexStructure I' ⊤ EB ((f : N → M) *ᵖ (TangentSpace I)) :=
   (ContMDiffComplexStructure.tangentEquiv.symm (J.toContMDiff ⊤)).pullback f hf
 
 theorem pullbackComplexStructure_def (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) :
-    J.pullbackComplexStructure f hf =
+    J.sgPullbackComplexStructure f hf =
       (ContMDiffComplexStructure.tangentEquiv.symm (J.toContMDiff ⊤)).pullback f hf :=
   (rfl)
 
 /-- The endomorphism section of the pull-back of `J` along `f` is `J` at `f y`. -/
 theorem pullbackComplexStructure_toEndomorphism (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) :
-    (J.pullbackComplexStructure f hf).toEndomorphism y = J.toEndomorphism (f y) := by
+    (J.sgPullbackComplexStructure f hf).toEndomorphism y = J.toEndomorphism (f y) := by
   rw [pullbackComplexStructure_def, ContMDiffComplexStructure.pullback_toEndomorphism,
     ContMDiffComplexStructure.tangentEquiv_symm_toEndomorphism,
     toContMDiff_toEndomorphism_apply]
@@ -1133,10 +1133,10 @@ theorem pullbackComplexStructure_toEndomorphism (J : SmoothAlmostComplexStructur
 /-- The pull-back of `J` along `f` acts at `y` as `J (f y)`. This is not a `simp` lemma: on
 vectors of type `(f *ᵖ TM) y` it would replace the pull-back by `J (f y)`, whose `simp` lemmas
 are stated for vectors of type `TangentSpace I (f y)` and do not apply to them, while
-`pullbackComplexStructure_apply` covers vectors of type `TangentSpace I (f y)`. -/
+`sgPullbackComplexStructure_apply` covers vectors of type `TangentSpace I (f y)`. -/
 theorem coe_pullbackComplexStructure (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) :
-    ⇑(J.pullbackComplexStructure f hf y) = J (f y) := by
+    ⇑(J.sgPullbackComplexStructure f hf y) = J (f y) := by
   rw [pullbackComplexStructure_def, ContMDiffComplexStructure.coe_pullback]
   ext v
   rw [ContMDiffComplexStructure.tangentEquiv_symm_apply, toContMDiff_apply]
@@ -1145,19 +1145,19 @@ theorem coe_pullbackComplexStructure (J : SmoothAlmostComplexStructure I M) (f :
 As a `simp` lemma it applies only to vectors of that type; for vectors of the pull-back bundle
 `(f *ᵖ TM) y` see `apply_eq_pullbackComplexStructure_apply`. -/
 @[simp]
-theorem pullbackComplexStructure_apply (J : SmoothAlmostComplexStructure I M) (f : K)
+theorem sgPullbackComplexStructure_apply (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) (v : TangentSpace I (f y)) :
-    J.pullbackComplexStructure f hf y v = J (f y) v :=
+    J.sgPullbackComplexStructure f hf y v = J (f y) v :=
   congrFun (J.coe_pullbackComplexStructure f hf y) v
 
 /-- `J (f y)` applied to a vector `v` of the pull-back bundle `(f *ᵖ TM) y` is the pull-back of
 `J` along `f` at `y` applied to `v`. This is not a `simp` lemma, since `hf` does not occur in its
 left-hand side; `simp [J.apply_eq_pullbackComplexStructure_apply f hf]` brings `J (f y)` on
 vectors of type `(f *ᵖ TM) y` to the pull-back, the counterpart of
-`pullbackComplexStructure_apply` for them. -/
+`sgPullbackComplexStructure_apply` for them. -/
 theorem apply_eq_pullbackComplexStructure_apply (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) (v : ((f : N → M) *ᵖ (TangentSpace I)) y) :
-    J (f y) v = J.pullbackComplexStructure f hf y v :=
+    J (f y) v = J.sgPullbackComplexStructure f hf y v :=
   (congrFun (J.coe_pullbackComplexStructure f hf y) v).symm
 
 /-- With `apply_eq_pullbackComplexStructure_apply`, `simp` applies `J (f y)` twice to a vector of
@@ -1170,7 +1170,7 @@ example (J : SmoothAlmostComplexStructure I M) (f : K) (hf : ContMDiff I' I ∞ 
 `f y`. -/
 theorem almostComplexStructureAt_pullbackComplexStructure (J : SmoothAlmostComplexStructure I M)
     (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
-    (J.pullbackComplexStructure f hf).almostComplexStructureAt y =
+    (J.sgPullbackComplexStructure f hf).almostComplexStructureAt y =
       J.almostComplexStructureAt (f y) := by
   rw [pullbackComplexStructure_def, ContMDiffComplexStructure.almostComplexStructureAt_pullback]
   refine AlmostComplexStructure.toLinearMap_injective ?_
@@ -1183,7 +1183,7 @@ theorem almostComplexStructureAt_pullbackComplexStructure (J : SmoothAlmostCompl
 @[simp]
 theorem coe_almostComplexStructureAt_pullbackComplexStructure
     (J : SmoothAlmostComplexStructure I M) (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
-    ⇑((J.pullbackComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
+    ⇑((J.sgPullbackComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
   rw [pullbackComplexStructure_def,
     ContMDiffComplexStructure.coe_almostComplexStructureAt_pullback]
   ext v
@@ -1192,14 +1192,14 @@ theorem coe_almostComplexStructureAt_pullbackComplexStructure
 /-- With `Bundle.Pullback.fun_eq_iff`, `simp` closes the equation of
 `coe_almostComplexStructureAt_pullbackComplexStructure`. -/
 example (J : SmoothAlmostComplexStructure I M) (f : K) (hf : ContMDiff I' I ∞ f) (y : N) :
-    ⇑((J.pullbackComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
+    ⇑((J.sgPullbackComplexStructure f hf).almostComplexStructureAt y) = J (f y) := by
   simp
 
 /-- The pull-back of `-J` is minus the pull-back of `J`. This is not a `simp` lemma: it would
 rewrite the left-hand side of `pullbackComplexStructure_neg_apply`. -/
 theorem pullbackComplexStructure_neg (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) :
-    (-J).pullbackComplexStructure f hf = -(J.pullbackComplexStructure f hf) := by
+    (-J).sgPullbackComplexStructure f hf = -(J.sgPullbackComplexStructure f hf) := by
   rw [pullbackComplexStructure_def, pullbackComplexStructure_def, toContMDiff_neg,
     ContMDiffComplexStructure.tangentEquiv_symm_neg, ContMDiffComplexStructure.pullback_neg]
 
@@ -1208,7 +1208,7 @@ theorem pullbackComplexStructure_neg (J : SmoothAlmostComplexStructure I M) (f :
 @[simp]
 theorem pullbackComplexStructure_neg_apply (J : SmoothAlmostComplexStructure I M) (f : K)
     (hf : ContMDiff I' I ∞ f) (y : N) (v : ((f : N → M) *ᵖ (TangentSpace I)) y) :
-    (-J).pullbackComplexStructure f hf y v = -J.pullbackComplexStructure f hf y v := by
+    (-J).sgPullbackComplexStructure f hf y v = -J.sgPullbackComplexStructure f hf y v := by
   rw [pullbackComplexStructure_neg, ContMDiffComplexStructure.neg_apply, _root_.neg_apply]
 
 /-- A nonempty manifold with an almost complex structure has even dimension: given a point `x`,

@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 Let `J` be a smooth almost complex structure on `X`, and `f : M → X` a smooth embedding whose
 tangent images `W_x = df_x (T_x M)` are `J`-invariant. Write `Jf` for the pull-back of `J` to the
-bundle `f *ᵖ TX` over `M` (`TauCeti.SmoothAlmostComplexStructure.pullbackComplexStructure`, in
+bundle `f *ᵖ TX` over `M` (`TauCeti.SmoothAlmostComplexStructure.sgPullbackComplexStructure`, in
 `SymplecticGeometry/Geometry/Manifold/VectorBundle/ComplexStructure.lean`), and let `ω` be a
 two-form on `f *ᵖ TX` that tames `Jf`. Then:
 
@@ -107,7 +107,7 @@ open scoped Manifold
 namespace TauCeti.SmoothEmbedding
 
 open SymplecticGeometry.Bundle
-open TauCeti.SmoothAlmostComplexStructure (pullbackComplexStructure_apply)
+open TauCeti.SmoothAlmostComplexStructure (sgPullbackComplexStructure_apply)
 
 variable {E H X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace X] [ChartedSpace H X]
@@ -126,9 +126,9 @@ theorem pullbackComplexStructure_mem_tangentRange
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn)) {x : M}
     {v : ((f : M → X) *ᵖ (TangentSpace I)) x} (hv : v ∈ f.isImmersion.tangentRange x hn) :
-    J.pullbackComplexStructure f f.contMDiff x v ∈ f.isImmersion.tangentRange x hn :=
+    J.sgPullbackComplexStructure f f.contMDiff x v ∈ f.isImmersion.tangentRange x hn :=
   (congrArg (· ∈ f.isImmersion.tangentRange x hn)
-      (J.pullbackComplexStructure_apply f f.contMDiff x v)).mpr
+      (J.sgPullbackComplexStructure_apply f f.contMDiff x v)).mpr
     (hJ x hv)
 
 /-! ### The tangent image and its orthogonal -/
@@ -164,7 +164,7 @@ each point the tangent image and its `ω`-orthogonal are complements. -/
 theorem isCompl_tangentRange_orthogonal
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M) :
     IsCompl (f.isImmersion.tangentRange x hn) (f.orthogonalTangentRange ω x hn) := by
   have h := ((hω.isNondegenerate.tames_iff.1 hω x).isSymplectic_of_mem_invtSubmodule
     (L := f.isImmersion.tangentRange x hn) ((Module.End.mem_invtSubmodule _).2 fun v hv ↦
@@ -181,7 +181,7 @@ theorem isCompl_tangentRange_orthogonal
 theorem isTopCompl_tangentRange_orthogonal
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M) :
     (f.isImmersion.tangentRange x hn).IsTopCompl (f.orthogonalTangentRange ω x hn) :=
   Submodule.IsCompl.isTopCompl_of_finiteDimensional (isCompl_tangentRange_orthogonal hJ hω x)
 
@@ -191,14 +191,14 @@ omit [FiniteDimensional ℝ E] in
 theorem pullbackComplexStructure_mem_orthogonal
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Invariant (J.pullbackComplexStructure f f.contMDiff)) {x : M}
+    (hω : ω.Invariant (J.sgPullbackComplexStructure f f.contMDiff)) {x : M}
     {v : ((f : M → X) *ᵖ (TangentSpace I)) x}
     (hv : v ∈ f.orthogonalTangentRange ω x hn) :
-    J.pullbackComplexStructure f f.contMDiff x v ∈ f.orthogonalTangentRange ω x hn := by
+    J.sgPullbackComplexStructure f f.contMDiff x v ∈ f.orthogonalTangentRange ω x hn := by
   refine mem_orthogonalTangentRange_iff.2 fun w hw ↦ ?_
   -- `J w` is tangent, and `ω(-w, J v) = ω(J (J w), J v) = ω(J w, v) = 0`.
   have h :=
-    ContMDiffTwoForm.invariant_def.1 hω x (J.pullbackComplexStructure f f.contMDiff x w) v
+    ContMDiffTwoForm.invariant_def.1 hω x (J.sgPullbackComplexStructure f f.contMDiff x w) v
   -- `w` is a vector of `TangentSpace I (f x)`, the fibre of the pull-back under another name.
   erw [ContMDiffComplexStructure.apply_apply, map_neg, LinearMap.neg_apply,
     mem_orthogonalTangentRange_iff.1 hv _ (pullbackComplexStructure_mem_tangentRange hJ hw),
@@ -212,12 +212,12 @@ variable [FiniteDimensional ℝ E'] [IsManifold I' ((⊤ : ℕ∞) : WithTop ℕ
 omit [FiniteDimensional ℝ E] in
 /-- If `ω` tames the pull-back of `J`, the form `ω(df ·, df ·)` on the tangent bundle is positive
 on every pair `(u, v)` with `u ≠ 0` and `df v = J (df u)`. -/
-theorem compMFDeriv_pos (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) {x : M}
+theorem compMFDeriv_pos (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) {x : M}
     {u v : TangentSpace I' x} (hu : u ≠ 0)
     (hv : mfderiv I' I f x v = J (f x) (mfderiv I' I f x u)) :
     0 < (ω.compMFDeriv f f.contMDiff).bilinFormAt x u v := by
   rw [ContMDiffTwoForm.bilinFormAt_compMFDeriv, hv,
-    ← pullbackComplexStructure_apply J f f.contMDiff]
+    ← sgPullbackComplexStructure_apply J f f.contMDiff]
   exact ContMDiffTwoForm.tames_def.1 hω x _ fun h ↦
     hu (f.isImmersion.mfderiv_injective (by simp) x (h.trans (map_zero _).symm))
 
@@ -227,7 +227,7 @@ omit [FiniteDimensional ℝ E] in
 theorem isNondegenerate_compMFDeriv
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) :
     (ω.compMFDeriv f f.contMDiff).IsNondegenerate := by
   rw [ContMDiffTwoForm.isNondegenerate_iff_separatingLeft]
   intro x u hu
@@ -246,7 +246,7 @@ nondegenerate two-form `ω(df ·, df ·)` on `M`. -/
 theorem volumeOrientation_compMFDeriv (hE' : finrank ℝ E' = 2)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff))
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff))
     {o : Manifold.Orientation I' M (Fin 2)}
     (ho : ∀ c (b : Basis (Fin 2) ℝ (TangentSpace I' c)),
       mfderiv I' I f c (b 1) = J (f c) (mfderiv I' I f c (b 0)) →
@@ -280,7 +280,7 @@ the total space of `f *ᵖ TX` to itself. -/
 theorem contMDiff_projection_orthogonalTangentRange
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) :
     ContMDiff (I'.prod 𝓘(ℝ, E)) (I'.prod 𝓘(ℝ, E)) ((⊤ : ℕ∞) : WithTop ℕ∞)
       (fun p : TotalSpace E ((f : M → X) *ᵖ (TangentSpace I)) ↦
         TotalSpace.mk' E (E := (f : M → X) *ᵖ (TangentSpace I)) p.proj
@@ -300,7 +300,7 @@ theorem contMDiff_complementRepresentative_orthogonalTangentRange
     (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) :
     letI := f.normalSpaceFiberBundle hn hdim
     ContMDiff (I'.prod 𝓘(ℝ, P)) (I'.prod 𝓘(ℝ, E)) ((⊤ : ℕ∞) : WithTop ℕ∞)
       (fun p : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ↦
@@ -333,7 +333,7 @@ image along its `ω`-orthogonal. It is the inverse of
 def normalSplitting (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
     (f.isImmersion.tangentRange x hn))
     (ω : ContMDiffTwoForm I' ⊤ E ((f : M → X) *ᵖ (TangentSpace I)))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M) :
     ((f : M → X) *ᵖ (TangentSpace I)) x ≃L[ℝ]
       (TangentSpace I' ×ᵇ fun x ↦ f.isImmersion.NormalSpace x hn) x :=
   (f.tangentNormalEquiv hn
@@ -347,7 +347,7 @@ omit [FiniteDimensional ℝ E'] [IsManifold I' ((⊤ : ℕ∞) : WithTop ℕ∞)
 theorem normalSplitting_symm_apply
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M)
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M)
     (p : (TangentSpace I' ×ᵇ fun x ↦ f.isImmersion.NormalSpace x hn) x) :
     (f.normalSplitting hJ ω hω x).symm p = mfderiv I' I f x p.1 +
       f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω x) p.2 := by
@@ -359,7 +359,7 @@ omit [FiniteDimensional ℝ E'] [IsManifold I' ((⊤ : ℕ∞) : WithTop ℕ∞)
 theorem snd_normalSplitting_apply
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M)
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M)
     (v : TangentSpace I (f x)) :
     (f.normalSplitting hJ ω hω x v).2 = f.isImmersion.normalClass x hn v := by
   rw [normalSplitting, snd_tangentNormalEquiv_symm_apply]
@@ -370,7 +370,7 @@ tangent image along its `ω`-orthogonal. -/
 theorem mfderiv_fst_normalSplitting_apply
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M)
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M)
     (v : TangentSpace I (f x)) :
     mfderiv I' I f x (f.normalSplitting hJ ω hω x v).1 =
       (f.isImmersion.tangentRange x hn).projection _ (isCompl_tangentRange_orthogonal hJ hω x)
@@ -384,7 +384,7 @@ theorem mfderiv_fst_normalSplitting_apply
 theorem contMDiff_normalSplitting (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     ContMDiff (I'.prod 𝓘(ℝ, E)) (I'.prod 𝓘(ℝ, E' × P)) ((⊤ : ℕ∞) : WithTop ℕ∞)
@@ -421,7 +421,7 @@ def normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
     (ω : ContMDiffTwoForm I' ⊤ E ((f : M → X) *ᵖ (TangentSpace I)))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     ContMDiffTwoForm I' ⊤ P (fun x ↦ f.isImmersion.NormalSpace x hn) :=
@@ -439,7 +439,7 @@ theorem normalForm_def (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
     (ω : ContMDiffTwoForm I' ⊤ E ((f : M → X) *ᵖ (TangentSpace I)))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     f.normalForm hdim hJ ω hω =
@@ -458,7 +458,7 @@ the `ω`-orthogonal of the tangent image. -/
 theorem normalForm_apply (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     f.normalForm hdim hJ ω hω x = (ω x).compContinuousLinearMap
@@ -474,7 +474,7 @@ the `ω`-orthogonal of the tangent image. -/
 theorem bilinFormAt_normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M)
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) (x : M)
     (a b : f.isImmersion.NormalSpace x hn) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
@@ -493,7 +493,7 @@ the normal bundle is `ω`. -/
 theorem normalForm_normalClass (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) {x : M}
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) {x : M}
     {v w : TangentSpace I (f x)}
     (hv : v ∈ f.orthogonalTangentRange ω x hn) (hw : w ∈ f.orthogonalTangentRange ω x hn) :
     letI := f.normalSpaceFiberBundle hn hdim
@@ -510,16 +510,16 @@ induced by `J` on the normal space is the image under `J` of the representative 
 theorem complementRepresentative_normalComplexStructureAt
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Compatible (J.pullbackComplexStructure f f.contMDiff)) (x : M)
+    (hω : ω.Compatible (J.sgPullbackComplexStructure f f.contMDiff)) (x : M)
     (a : f.isImmersion.NormalSpace x hn) :
     f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω.tames x)
         (f.normalComplexStructureAt hn J x (hJ x) a) =
       J (f x) (f.complementRepresentative x hn (isTopCompl_tangentRange_orthogonal hJ hω.tames x)
         a) := by
-  rw [complementRepresentative_eq_iff, ← pullbackComplexStructure_apply J f f.contMDiff]
+  rw [complementRepresentative_eq_iff, ← sgPullbackComplexStructure_apply J f f.contMDiff]
   refine ⟨pullbackComplexStructure_mem_orthogonal hJ hω.invariant
     (complementRepresentative_mem _ _ _ _ _), ?_⟩
-  rw [pullbackComplexStructure_apply,
+  rw [sgPullbackComplexStructure_apply,
     ← normalComplexStructureAt_normalClass (hJ x),
     normalClass_complementRepresentative]
 
@@ -532,7 +532,7 @@ theorem normalSplitting_apply_almostComplexStructure {j : SmoothAlmostComplexStr
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
     (hf : IsPseudoholomorphic j J f)
-    (hω : ω.Compatible (J.pullbackComplexStructure f f.contMDiff)) (x : M)
+    (hω : ω.Compatible (J.sgPullbackComplexStructure f f.contMDiff)) (x : M)
     (v : TangentSpace I (f x)) :
     f.normalSplitting hJ ω hω.tames x (J (f x) v) =
       (j x (f.normalSplitting hJ ω hω.tames x v).1,
@@ -551,7 +551,7 @@ with the complex structure that `J` induces on the normal bundle. -/
 theorem compatible_normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Compatible (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Compatible (J.sgPullbackComplexStructure f f.contMDiff)) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     (f.normalForm hdim hJ ω hω.tames).Compatible (f.contMDiffNormalComplexStructure hdim J hJ) := by
@@ -563,12 +563,12 @@ theorem compatible_normalForm (hdim : finrank ℝ P = finrank ℝ E - finrank �
       bilinFormAt_normalForm, bilinFormAt_normalForm,
       complementRepresentative_normalComplexStructureAt hJ hω,
       complementRepresentative_normalComplexStructureAt hJ hω,
-      ← pullbackComplexStructure_apply J f f.contMDiff,
-      ← pullbackComplexStructure_apply J f f.contMDiff]
+      ← sgPullbackComplexStructure_apply J f f.contMDiff,
+      ← sgPullbackComplexStructure_apply J f f.contMDiff]
     exact ContMDiffTwoForm.invariant_def.1 hω.invariant x _ _
   · rw [contMDiffNormalComplexStructure_apply, bilinFormAt_normalForm,
       complementRepresentative_normalComplexStructureAt hJ hω,
-      ← pullbackComplexStructure_apply J f f.contMDiff]
+      ← sgPullbackComplexStructure_apply J f f.contMDiff]
     refine ContMDiffTwoForm.tames_def.1 hω.tames x _ fun h ↦ ha ?_
     exact complementRepresentative_injective _ _ _ _ (h.trans (map_zero _).symm)
 
@@ -579,7 +579,7 @@ the normal bundle: `(f *ᵖ TX, ω)` is the direct sum of `(TM, σ)` and `(ν, �
 theorem pushforward_normalSplitting (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Tames (J.sgPullbackComplexStructure f f.contMDiff)) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     ContMDiffTwoForm.pushforward (f.normalSplitting hJ ω hω)
@@ -614,10 +614,10 @@ theorem pushforward_pullbackComplexStructure_normalSplitting
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
     (hf : IsPseudoholomorphic j J f)
-    (hω : ω.Compatible (J.pullbackComplexStructure f f.contMDiff)) :
+    (hω : ω.Compatible (J.sgPullbackComplexStructure f f.contMDiff)) :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
-    (J.pullbackComplexStructure f f.contMDiff).pushforward (f.normalSplitting hJ ω hω.tames)
+    (J.sgPullbackComplexStructure f f.contMDiff).pushforward (f.normalSplitting hJ ω hω.tames)
         (contMDiff_normalSplitting hdim hJ hω.tames) =
       (ContMDiffComplexStructure.tangentEquiv.symm (j.toContMDiff ⊤)).prod
         (f.contMDiffNormalComplexStructure hdim J hJ) := by

@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.LieAlgebra
 public import Mathlib.Algebra.Lie.Quotient
 import SymplecticGeometry.Algebra.Lie.Quotient
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Family
+import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold.Naturality
 
 /-!
 # Hamiltonian flows and the Poisson algebra of a symplectic manifold

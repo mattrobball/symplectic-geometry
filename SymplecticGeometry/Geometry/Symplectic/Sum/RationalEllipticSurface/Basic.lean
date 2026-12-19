@@ -93,7 +93,7 @@ coordinates `s, t` of the line. A point of the cone `K³ × K²` is written `Sum
   `SymplecticGeometry.isWeightedHomogeneous_hessePencil_inr`: it is bihomogeneous of bidegree
   `(3, 1)`. Both are cases of `SymplecticGeometry.isWeightedHomogeneous_hessePencil`, which
   derives weighted homogeneity of the pencil from that of the cubics, since renaming variables
-  keeps weighted homogeneity (`MvPolynomial.IsWeightedHomogeneous.rename`).
+  keeps weighted homogeneity (`MvPolynomial.IsWeightedHomogeneous.rename_comp`).
 * `SymplecticGeometry.sum_mul_eval_pderiv_inl_hessePencil` and
   `SymplecticGeometry.sum_mul_eval_pderiv_inr_hessePencil`: the two Euler relations.
 * `SymplecticGeometry.eval_pderiv_inl_hessePencil`: a partial derivative of the pencil in a
@@ -311,7 +311,7 @@ theorem isWeightedHomogeneous_hessePencil {w : Fin 3 ⊕ Fin 2 → ℕ} {m n : �
     (hc : ∀ i, (hesseCubics R i).IsWeightedHomogeneous (w ∘ Sum.inl) m)
     (hw : ∀ i, w (.inr i) = n) : (hessePencil R).IsWeightedHomogeneous w (n + m) := by
   have h (i : Fin 2) : (X (Sum.inr i) * rename Sum.inl (hesseCubics R i)).IsWeightedHomogeneous
-      w (n + m) := hw i ▸ (isWeightedHomogeneous_X R w (.inr i)).mul (hc i).rename
+      w (n + m) := hw i ▸ (isWeightedHomogeneous_X R w (.inr i)).mul (hc i).rename_comp
   exact hessePencil_def R ▸ (h 0).add (h 1)
 
 /-- The Hesse pencil is homogeneous of degree `3` in the coordinates `x, y, z` of the plane. -/

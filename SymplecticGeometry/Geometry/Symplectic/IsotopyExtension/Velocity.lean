@@ -431,7 +431,7 @@ theorem exists_contMDiff_velocityForm_eq_mextDeriv {σ : SmoothTwoForm I M} (hσ
     have hconst : (fun s₁ ↦ k t (s₁, y)) = fun _ ↦ k t (0, y) :=
       funext fun s₁ ↦ by rw [hk, hk, ht s₁ y]
     refine (SmoothIsotopy.mpullback_prodMk_velocityForm σ (k t) s y w).trans ?_
-    rw [hconst, mfderiv_const, Pi.zero_apply, ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+    rw [hconst, mfderiv_const, Pi.zero_apply, FunLike.coe_zero, Pi.zero_apply]
     exact ContinuousAlternatingMap.map_coord_zero _ 0 rfl
   have : PreconnectedSpace P := isPreconnected_iff_preconnectedSpace.1 hPc.isPreconnected
   exact ((mextDeriv_ofFunction_eq_zero_iff

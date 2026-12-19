@@ -201,7 +201,7 @@ theorem exists_localStableGraph_of_contDiffAt_fderiv
   set M : E → E := N ∘ TauCeti.radialRetraction r
   have hM : LipschitzWith (ε * 2) M := hN.comp_radialRetraction hr.le
   have hMn : TauCeti.UniformContDiffOn ℝ n M (ball (0 : E) r) :=
-    hNn.congr isOpen_ball fun w hw ↦ by
+    hNn.congr <| Filter.eventuallyEq_of_mem isOpen_ball.mem_nhdsSet_self fun w hw ↦ by
       simp [M, TauCeti.radialRetraction_of_norm_le (mem_ball_zero_iff.1 hw).le]
   set S := lyapunovPerronSolution A P M hs hu hα hM hsmall
   have hSball (z : E) (hz : z ∈ closedBall (0 : E) ρ) (t : ℝ≥0) :

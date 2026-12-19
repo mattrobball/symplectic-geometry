@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.BoundaryDegree
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
 public import TauCeti.Geometry.Manifold.Morse.Deformation
 public import SymplecticGeometry.Topology.Order.Sublevel
 

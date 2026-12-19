@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
+import TauCeti.Geometry.Manifold.Riemannian.HodgeStar.Pairing
 import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 
 /-!

@@ -225,7 +225,7 @@ index. -/
 theorem boundaryMaslovIndex_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (e : n ≃ κ)
     (Ψ : C(↥((range ι)ᶜ : Set X), GLSymplectic n ℝ)) :
     o.boundaryMaslovIndex hn hι hιf hf
-        ((reindexContinuousMulEquiv ℝ e : C(GLSymplectic n ℝ, GLSymplectic κ ℝ)).comp Ψ) =
+        ((ContinuousMap.ofClass (reindexContinuousMulEquiv ℝ e)).comp Ψ) =
       o.boundaryMaslovIndex hn hι hιf hf Ψ := by
   rw [boundaryMaslovIndex_def, boundaryMaslovIndex_def]
   congr 1
@@ -328,7 +328,7 @@ index. -/
 theorem boundaryMaslovIndex_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (e : n ≃ κ)
     (Ψ : C((𝓡∂ 2).boundary S, GLSymplectic n ℝ)) :
     o.boundaryMaslovIndex
-        ((reindexContinuousMulEquiv ℝ e : C(GLSymplectic n ℝ, GLSymplectic κ ℝ)).comp Ψ) =
+        ((ContinuousMap.ofClass (reindexContinuousMulEquiv ℝ e)).comp Ψ) =
       o.boundaryMaslovIndex Ψ := by
   simp only [boundaryMaslovIndex_def, ContinuousMap.comp_assoc,
     HomologicalOrientation.boundaryMaslovIndex_reindex]
@@ -563,8 +563,8 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
       simp only [Pout, ContinuousMap.comp_apply, ContinuousMap.coe_mk],
     zero_add, add_zero]
   -- The Maslov phase of the transition is the normalized determinant of the complex transition.
-  simp only [Pinv, Pout, ContinuousMap.comp_apply, maslovPhaseMap_apply, ContinuousMap.mul_apply,
-    ContinuousMap.inv_apply, ContinuousMap.coe_mk]
+  simp only [Pinv, Pout, ContinuousMap.comp_apply, maslovPhaseMap_apply, _root_.mul_apply,
+    _root_.inv_apply, ContinuousMap.coe_mk]
   exact J.toContinuousComplexStructure.maslovPhase_inv_mul_mul_eq_normalizedDet (hΘ₁Φ z)
     (hΘ₂Φ ⟨_, hz⟩) (hΨ z)
 

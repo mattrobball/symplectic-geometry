@@ -206,7 +206,7 @@ theorem tendsto_frameTopology_of_tendstoLocallyUniformlyOn (A : FiniteBundleAtla
     have hxU : x ∈ U' ⟨y, hyT⟩ :=
       Trivialization.mem_baseSetOpens_iff.2 (A.dom_subset_baseSet _ hxy.1)
     have hxs : (⟨x, hxU⟩ : U' ⟨y, hyT⟩) ∈ (extChartAt 𝓘(𝕜, E) (c ⟨y, hyT⟩)).source := by
-      rw [Opens.extChartAt_source_eq]
+      rw [Opens.mem_extChartAt_source_iff]
       simpa [c] using A.dom_subset_chart_source _ hxy.1
     refine ⟨⟨y, hyT⟩, hxU, hxs, interior_maximal (preimage_mono interior_subset)
       (isOpen_interior.preimage continuous_subtypeVal) ?_⟩
@@ -226,7 +226,7 @@ theorem tendsto_frameTopology_of_tendstoLocallyUniformlyOn (A : FiniteBundleAtla
   filter_upwards [eventually_all.mpr fun y ↦ (eventually_all_finset _).mpr (hu y)] with p hp
   refine (ContMDiffSection.finiteAtlasSeminorm_lt_iff e' U' hU' c K m hm _ hε).mpr
     fun y m' hm' z hz ↦ ?_
-  rw [map_sub, ContMDiffMap.chartIteratedFDeriv_sub, ContinuousMap.sub_apply,
+  rw [map_sub, ContMDiffMap.chartIteratedFDeriv_sub, sub_apply,
     A.chartIteratedFDeriv_frameCoordinates_eq, A.chartIteratedFDeriv_frameCoordinates_eq,
     ← dist_eq_norm, dist_comm]
   exact hp y m' (Finset.mem_range.mpr (Nat.lt_succ_of_le hm')) z hz

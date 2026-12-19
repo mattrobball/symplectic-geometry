@@ -349,7 +349,8 @@ private theorem clutchingSection_eq_zero_iff {x : M} :
   obtain ⟨z, -, rfl⟩ := (φ i).mem_openDisc_iff.1 hi
   rw [clutchingSection_of_mem_openDisc hφ hΦ hΦout hi, smul_eq_zero,
     or_iff_left (discSection_ne_zero (Φ := Φ) i _), radialCoeff_apply,
-    sphereCone_eq_zero_iff (f := clutchingDet hφ hΦ hΦout i ∘ Circle.homeomorphSphere.symm)
+    sphereCone_eq_zero_iff_of_ne_zero
+      (f := clutchingDet hφ hΦ hΦout i ∘ Circle.homeomorphSphere.symm)
       fun _ ↦ clutchingDet_ne_zero hφ hΦ hΦout i _]
   constructor
   · intro hz
@@ -642,7 +643,7 @@ theorem symplecticChernNumber_eq_sum_maslovIndex_clutching (hn : finrank ℝ EM 
     refine Circle.degree_congr _ _ fun t ↦ ?_
     rw [ContinuousMap.toBasedLoop_apply, Path.map_coe, Function.comp_apply,
       ContinuousMap.toBasedLoop_apply, ContinuousMap.coe_mk, clutchingTransition_def,
-      ContinuousMap.mul_apply, ContinuousMap.mul_apply]
+      mul_apply, mul_apply]
     simp only [Pinv, Pout, ContinuousMap.coe_mk]
     exact (J.toContinuousComplexStructure.maslovPhase_inv_mul_mul_eq_normalizedDet
       (hΘΦ i _) (hΘoutΦ ⟨_, boundaryCircle_mem_discComplement φ hφ i _⟩) (hΨ i _)).symm

@@ -14,15 +14,14 @@ Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply` says t
 complex structure `ofComplexManifold E M` of a complex manifold `M` modelled on `E` is
 multiplication by `i`, for a vector of the model space `E`. Stated so, it does not rewrite a goal
 in which the structure is applied to a tangent vector. This file states the same fact for a
-tangent vector at `x`, both for the endomorphism `toEndomorphism x` of the tangent space and for
-the structure applied as a function.
+tangent vector at `x`, for the endomorphism `toEndomorphism x` of the tangent space (the
+structure applied as a function is Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace`).
 
 ## Main results
 
 * `TauCeti.SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply`: on a tangent
   vector `v` at `x`, the endomorphism of `ofComplexManifold E M` at `x` is `v ↦ i • v`.
-* `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace`: the same, for the
-  structure applied as a function.
 
 ## References
 
@@ -47,13 +46,6 @@ of the tangent space at `x` given by the almost complex structure of `M` is mult
 -- matching.
 theorem toEndomorphism_ofComplexManifold_apply (x : M) (v : TangentSpace 𝓘(ℝ, E) x) :
     (ofComplexManifold E M).toEndomorphism x v = Complex.I • (show E from v) :=
-  ofComplexManifold_apply (E := E) x v
-
-/-- On a tangent vector `v` at `x` of a complex manifold `M` modelled on `E`, the almost complex
-structure of `M` is multiplication by `i`, the tangent space being `E`. -/
--- Not `@[simp]`, for the reason given at `toEndomorphism_ofComplexManifold_apply`.
-theorem ofComplexManifold_apply_tangentSpace (x : M) (v : TangentSpace 𝓘(ℝ, E) x) :
-    ofComplexManifold E M x v = Complex.I • (show E from v) :=
   ofComplexManifold_apply (E := E) x v
 
 end TauCeti.SmoothAlmostComplexStructure

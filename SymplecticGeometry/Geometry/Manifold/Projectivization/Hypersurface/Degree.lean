@@ -14,6 +14,7 @@ import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.EulerClass
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.ComplexLinear
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Generic
+import Mathlib.Topology.Baire.CompleteMetrizable
 import SymplecticGeometry.Geometry.Manifold.Projectivization.ChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 

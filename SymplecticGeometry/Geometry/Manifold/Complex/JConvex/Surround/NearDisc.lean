@@ -293,7 +293,7 @@ theorem IsJOrthogonallyAttached.exists_surround_comp_modelChart_symm {φ : M →
       (ι ∘ L) 0) = range (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ι 0) := by
     have h := (L.toContinuousLinearEquiv.toDiffeomorph : EuclideanSpace ℝ (Fin (Module.finrank ℝ F))
       ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin (Module.finrank ℝ F))), 𝓘(ℝ, F)⟯ F)
-      |>.range_mfderiv_comp_diffeomorph (K := 𝓘(ℝ, E)) (by simp) ι 0
+      |>.isLocalDiffeomorph 0 |>.range_mfderiv_comp (I' := 𝓘(ℝ, E)) (g := ι) (by simp)
     rw [ContinuousLinearEquiv.coe_toDiffeomorph, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
       L.map_zero] at h
     exact congrArg SetLike.coe h

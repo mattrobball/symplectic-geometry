@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Foliation.Leaf
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
+import TauCeti.Geometry.Manifold.Foliation.LeafwisePath
 
 /-!
 # Maps constant along the leaves of a foliation
@@ -77,9 +78,10 @@ theorem SameLeaf.apply_eq_of_le_ker [IsManifold J 1 N] {k : ℕ} {𝓕 : Foliati
     (h : 𝓕.SameLeaf x y) : f x = f y := by
   refine sameLeaf_le (r := fun x y ↦ f x = f y) ⟨fun _ ↦ rfl, Eq.symm, Eq.trans⟩
     (fun x y hxy ↦ ?_) x y h
-  obtain ⟨γ, hγ, htan, rfl, rfl⟩ := joinedByTangentCurve_iff.mp hxy
-  exact apply_eq_of_contMDiffOn_of_tangent (U := univ) (fun x _ ↦ hf x) (fun x _ ↦ hD x) hγ
-    (convex_Icc 0 1) subset_rfl (mapsTo_univ _ _) htan (left_mem_Icc.2 zero_le_one)
+  obtain ⟨γ, hγ, rfl, rfl⟩ := joinedByTangentCurve_iff.mp hxy
+  exact apply_eq_of_contMDiffOn_of_tangent (U := univ) (fun x _ ↦ hf x) (fun x _ ↦ hD x)
+    hγ.contMDiffOn (convex_Icc 0 1) subset_rfl (mapsTo_univ _ _)
+    (fun _ ht ↦ hγ.curveVelocityWithin_mem ht) (left_mem_Icc.2 zero_le_one)
     (right_mem_Icc.2 zero_le_one)
 
 end TauCeti.Foliation

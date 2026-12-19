@@ -215,6 +215,8 @@ theorem firstChernClass_restrict_divisor :
       (n : ℤ) • Projectivization.hyperplaneClass (Fin (n + 1) → ℂ) := by
   have := Complex.fact_finrank_real_eq_two_mul_finrank (Fin n → ℂ)
   have := Complex.fact_finrank_real_eq_two_mul_finrank ℂ
+  rw [show (⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩ :
+    C(_, _)) = (divisorRealEmbedding c).toContinuousMap from rfl]
   -- `ι^* c₁(T Blowup c) = c₁(Tℙ) + c₁(ν) = (n + 1) h - h`.
   rw [(divisorRealEmbedding c).firstChernClass_pullback_eq_add (hn := by simp)
       (Complex.finrank_real_eq_finrank_pi_succ_sub n)

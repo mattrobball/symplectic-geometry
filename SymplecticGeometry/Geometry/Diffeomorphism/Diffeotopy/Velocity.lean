@@ -266,7 +266,7 @@ theorem apply_eq_of_mfderiv_eq_velocity {γ : unitInterval → M}
       add_eq_right.1 key.symm
     rw [← (Φ.timeSlice s).mfderivToContinuousLinearEquiv_coe (by simp),
       ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.map_eq_zero_iff] at hslice
-    exact ContinuousLinearMap.ext_tangentSpace_Icc (hslice.trans (zero_apply _).symm)
+    exact ContinuousLinearMap.ext_tangentSpace_Icc (by rw [hslice, zero_apply])
   have h0 : c 0 = γ 0 := by rw [hc, Φ.symm.apply_zero]
   rw [← h0, MDifferentiable.apply_eq_of_mfderiv_eq_zero hcd hzero 0 t, ← hγc t,
     cylinderMap_apply]

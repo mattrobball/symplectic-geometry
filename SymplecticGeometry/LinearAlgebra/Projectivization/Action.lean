@@ -53,7 +53,7 @@ theorem map_toLinearEquiv_projectivization {n K : Type*} [Fintype n] [DecidableE
   induction x using Projectivization.ind with
   | h v hv =>
     simp [Projectivization.map_mk, Projectivization.smul_mk, toLinearEquiv, Submonoid.smul_def,
-      smul_eq_mulVec]
+      smul_eq_mulVec, toLin']
 
 end Matrix.UnitaryGroup
 

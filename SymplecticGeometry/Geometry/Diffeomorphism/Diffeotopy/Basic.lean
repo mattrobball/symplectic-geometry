@@ -47,7 +47,6 @@ for the product `𝓘(ℝ, A).prod 𝓘(ℝ, B)` of the self-models, with the sa
 
 ## Main results
 
-* `TauCeti.Diffeotopy.connectedComponent_apply`: `φ_t x` lies in the connected component of `x`.
 * `TauCeti.Diffeotopy.image_timeSlice_eq_of_forall_mem_frontier`: a diffeotopy fixing the
   frontier of `K` maps `K` onto itself at every time.
 * `TauCeti.Diffeotopy.timeSlice_eq_slice`: `Φ.timeSlice t` is the slice at `t` of the total
@@ -65,16 +64,6 @@ namespace TauCeti.Diffeotopy
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {J : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M] {n : ℕ∞ω}
-
-/-- A diffeotopy moves every point inside its connected component: `φ_t x` lies in the connected
-component of `x`. -/
-theorem connectedComponent_apply (Φ : Diffeotopy J n M) (p : unitInterval × M) :
-    connectedComponent (Φ p) = connectedComponent p.2 := by
-  have hc : Continuous fun s : unitInterval ↦ Φ (s, p.2) :=
-    Φ.contMDiff.continuous.curry_left
-  have hsub := (isPreconnected_univ.image _ hc.continuousOn).subset_connectedComponent
-    ⟨0, mem_univ _, Φ.apply_zero p.2⟩
-  exact (connectedComponent_eq (hsub ⟨p.1, mem_univ _, rfl⟩)).symm
 
 /-- A diffeotopy that fixes every point of the frontier of a set `K` at all times keeps every
 other point on its side of `K`: `φ_t x ∈ K` if and only if `x ∈ K`. -/

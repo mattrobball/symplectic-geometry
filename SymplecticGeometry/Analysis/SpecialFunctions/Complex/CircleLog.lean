@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Topology.Circle.FreeLoop
 import TauCeti.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.Instances.Sphere
 import TauCeti.Topology.Covering.Convex
 
@@ -23,7 +24,7 @@ A continuous real function `θ` whose exponential `Circle.exp ∘ θ` is `C^n` i
 (`Circle.contDiffAt_of_contDiffAt_exp`), since `Circle.exp` is a local diffeomorphism
 (Tau Ceti's `TauCeti.isLocalDiffeomorphAt_circleExp`) and a continuous map whose composite
 with a local diffeomorphism is `C^n` is `C^n` (Tau Ceti's
-`ContMDiffWithinAt.of_comp_isLocalDiffeomorph`).
+`IsLocalDiffeomorphAt.comp_contMDiffWithinAt_iff`).
 
 On the open annulus `A = {z : ℂ | a < ‖z‖ < b}`, `0 ≤ a`, a `C^n` map `u : ℂ → S¹` whose loop
 `ζ ↦ u (r ζ)` on one circle of radius `r ∈ (a, b)` has degree `0` is `exp (i h)` for a real
@@ -113,9 +114,8 @@ theorem contDiffAt_of_contDiffAt_exp {E : Type*} [NormedAddCommGroup E] [NormedS
     {n : WithTop ℕ∞} {θ : E → ℝ} {x : E} (hθ : ContinuousAt θ x)
     (h : ContDiffAt ℝ n (fun y ↦ (exp (θ y) : ℂ)) x) : ContDiffAt ℝ n θ x := by
   rw [← contMDiffAt_iff_contDiffAt, ← contMDiffWithinAt_univ]
-  exact ContMDiffWithinAt.of_comp_isLocalDiffeomorph
-    (TauCeti.isLocalDiffeomorphAt_circleExp (θ x))
-    hθ.continuousWithinAt (contMDiffAt_iff_contDiffAt.2 h).of_coe_sphere.contMDiffWithinAt
+  exact ((TauCeti.isLocalDiffeomorphAt_circleExp (θ x)).comp_contMDiffWithinAt_iff
+    hθ.continuousWithinAt).1 (contMDiffAt_iff_contDiffAt.2 h).of_coe_sphere.contMDiffWithinAt
 
 /-- A real function `θ`, continuous on an open set `s`, whose exponential `y ↦ exp (i θ y)` is
 `C^n` on `s` as a map into the circle, is `C^n` on `s`. -/

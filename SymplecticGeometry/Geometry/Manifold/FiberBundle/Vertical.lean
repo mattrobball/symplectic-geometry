@@ -103,7 +103,7 @@ theorem map_mfderiv_ker_eq (hn : n ≠ 0) (h : proj' ∘ Φ = proj) (y : M) :
         (Φ.mfderivToContinuousLinearEquiv hn y).toLinearEquiv.toLinearMap =
       (mfderiv IM' IB proj' (Φ y)).ker := by
   subst h
-  rw [Φ.mfderivToContinuousLinearEquiv_toLinearMap hn, Φ.mfderiv_comp_diffeomorph hn,
+  rw [Φ.mfderivToContinuousLinearEquiv_toLinearMap hn, (Φ.isLocalDiffeomorph y).mfderiv_comp hn,
     ContinuousLinearMap.toLinearMap_comp, LinearMap.ker_comp]
   exact Submodule.map_comap_eq_of_surjective (Φ.isInvertible_mfderiv hn).surjective _
 

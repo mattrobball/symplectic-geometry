@@ -106,7 +106,7 @@ theorem mextDerivₗ_covectorComplexStructure_apply_I_smul (f : C^∞⟮𝓘(ℝ
   rw [coe_mextDerivₗ_covectorComplexStructure_eq_two_smul_ddbarForm (u := f) _
     (fun y ↦ congrFun (SmoothForm.ofFunction_apply_zero f) y)]
   simp only [Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat, zero_mul, sub_zero] at h
-  simp only [Pi.smul_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul, h]
+  simp only [Pi.smul_apply, smul_apply, smul_eq_mul, h]
   ring
 
 /-- The value of `ω_f = d(-df ∘ J)` at `x` on `(v, J w)`, for tangent vectors `v` and `w` at `x`,

@@ -914,7 +914,7 @@ theorem isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stabl
     Function.comp_apply, ← mpullback_apply_one, mpullback_interior_at _ _ _ _
     (VectorField.mfderiv_apply_mpullback (hinv w) X)] at h0
   rw [SmoothForm.mem_kerDistribution, coe_fillingContactForm, Pi.neg_apply,
-    ContinuousAlternatingMap.neg_apply, mpullback_apply_one, ContMDiffSection.coeFn_mk,
+    neg_apply, mpullback_apply_one, ContMDiffSection.coeFn_mk,
     SmoothForm.coe_mpullback]
   exact neg_eq_zero.2 h0
 

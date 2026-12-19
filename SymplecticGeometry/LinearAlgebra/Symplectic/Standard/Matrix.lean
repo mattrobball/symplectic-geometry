@@ -139,9 +139,9 @@ theorem mem_sp_iff_forall_stdForm {B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} :
     (LinearMap.congr_fun₂ stdForm_toBilinForm v w).trans (by simp [Matrix.toBilin'_apply',
       toLinearMap₂'_apply'])
   rw [LieAlgebra.Symplectic.sp, mem_skewAdjointMatricesLieSubalgebra,
-    mem_skewAdjointMatricesSubmodule, Matrix.IsSkewAdjoint, ← isAdjointPair_toLinearMap₂',
-    map_neg]
-  simp only [h, LinearMap.IsAdjointPair, toLpLin_apply, neg_inj, LinearMap.neg_apply, map_neg]
+    mem_skewAdjointMatricesSubmodule, Matrix.IsSkewAdjoint, ← isAdjointPair_toLinearMap₂']
+  simp only [h, LinearMap.IsAdjointPair, toLpLin_apply, neg_inj, LinearMap.neg_apply,
+    Matrix.mulVecLin_apply, map_neg]
   exact ⟨fun h v w ↦ h v.ofLp w.ofLp, fun h v w ↦ h (WithLp.toLp 2 v) (WithLp.toLp 2 w)⟩
 
 /-- The map `Matrix.toEuclideanLin B` of a real matrix `B` indexed by `ι ⊕ ι` lies in the
@@ -316,7 +316,7 @@ theorem isSymm_toBlocks₁₁_mul_inv_toBlocks₂₁_of_compatible
   have h₂₁ :=
     toBlocks₂₁_mul_toBlocks₁₁_add_of_mul_self_eq_neg_one J.toEuclideanLin_symm_mul_self
   have hCt : M.toBlocks₂₁ᵀ = M.toBlocks₂₁ := isHermitian_iff_isSymm.1 hC.isHermitian
-  refine isSymm_mul_nonsing_inv_of_transpose_mul_eq ?_
+  refine isSymm_mul_nonsing_inv_of_transpose_mul_eq (Eq.symm ?_)
   rw [hCt, ← neg_neg M.toBlocks₁₁ᵀ, ← toBlocks₂₂_eq_neg_transpose_of_invariant hJ.invariant,
     Matrix.neg_mul, ← eq_neg_of_add_eq_zero_left h₂₁]
 
@@ -329,7 +329,7 @@ theorem StdSpace.sumEquiv_toEuclideanLin_symplecticSum {κ : Type*} [Fintype κ]
       (toEuclideanLin A (sumEquiv ι κ z).1, toEuclideanLin B (sumEquiv ι κ z).2) := by
   rw [symplecticSum_def]
   apply Prod.ext <;> apply StdSpace.ext <;> funext i <;>
-    simp [sumEquiv_def, fromBlocks_mulVec, Function.comp_def]
+    simp [sumEquiv_def, submatrix_mulVec_equiv, fromBlocks_mulVec, Function.comp_def]
 
 /-- The `x`-coordinates of the image of `z` under the block matrix `fromBlocks A B C D` are
 `A x + B y`, where `x` and `y` are the coordinates of `z`. -/

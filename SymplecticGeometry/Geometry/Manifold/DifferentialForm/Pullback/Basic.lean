@@ -55,7 +55,12 @@ variable {E H M E' H' M' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [To
   [TopologicalSpace M] [ChartedSpace H M] {I : ModelWithCorners ℝ E H}
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E' H'}
-  {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] {k : ℕ}
+  {k : ℕ}
+
+section FixedCoefficients
+
+variable {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [ContinuousAdd F]
+  [ContinuousConstSMul ℝ F]
 
 /-- The pullback within `s` of a one-form `α` by `f`, evaluated at `x` on a tangent vector `v`,
 is `α` at `f x` evaluated on the derivative of `f` within `s` at `x` applied to `v`. -/
@@ -126,13 +131,22 @@ theorem mpullback_apply_basis_map {f : M → M'} {x : M}
   funext i
   simp [← he]
 
+end FixedCoefficients
+
+section Neg
+
+variable {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [IsTopologicalAddGroup F]
+  [ContinuousConstSMul ℝ F]
+
 /-- Pullback commutes with negation. -/
 @[simp]
-theorem mpullback_neg [IsTopologicalAddGroup F] (f : M → M') (φ : RoughForm I' M' F k) :
+theorem mpullback_neg (f : M → M') (φ : RoughForm I' M' F k) :
     mpullback I I' f (-φ) = -mpullback I I' f φ := by
   funext x
   ext v
   simp [mpullback_apply]
+
+end Neg
 
 end TauCeti
 

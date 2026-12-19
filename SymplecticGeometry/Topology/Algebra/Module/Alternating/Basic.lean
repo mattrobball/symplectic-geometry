@@ -126,12 +126,6 @@ theorem map_append_add_of_mem {K W N : Type*} [Ring K] [IsDomain K] [StrongRankC
     f (Fin.append (v + u) w) = f (Fin.append v w) :=
   f.toAlternatingMap.map_append_add_of_mem hV v hu hw
 
-/-- Composing a continuous alternating map with the identity gives the same map. -/
-@[simp]
-theorem compContinuousLinearMap_id {ι : Type*} (f : M [⋀^ι]→L[R] N) :
-    f.compContinuousLinearMap (ContinuousLinearMap.id R M) = f :=
-  ext fun _ ↦ rfl
-
 section AppendLeft
 
 variable {R W N : Type*} [CommSemiring R] [AddCommMonoid W] [Module R W] [TopologicalSpace W]

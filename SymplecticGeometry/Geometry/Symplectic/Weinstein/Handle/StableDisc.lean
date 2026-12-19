@@ -374,6 +374,32 @@ structure LocalStableDisc (hW : IsWeinsteinStructure ω X f) (p : M) (A : E →L
 
 attribute [simp] LocalStableDisc.ι_zero
 
+/-- A continuous linear map sends a vector of norm at most `ρ / (‖P‖ + 1)` into the open ball of
+radius `ρ > 0`. -/
+private theorem norm_apply_lt_of_norm_le_div {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {P : V →L[ℝ] V} {v : V} {ρ : ℝ} (hρ : 0 < ρ) (hv : ‖v‖ ≤ ρ / (‖P‖ + 1)) : ‖P v‖ < ρ := by
+  have h1 : ‖P‖ * (ρ / (‖P‖ + 1)) < ρ := by
+    rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+    nlinarith [norm_nonneg P]
+  exact (P.le_opNorm_of_le hv).trans_lt h1
+
+/-- On a subspace `S`, the map `w ↦ c + (w + g w)` is `C^m` wherever `g` is. -/
+private theorem contDiffAt_const_add_subtype_add {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℝ V] {S : Submodule ℝ V} {m : ℕ} {g : V → V} {z : S} (c : V)
+    (hgz : ContDiffAt ℝ m g (z : V)) : ContDiffAt ℝ m (fun w : S ↦ c + ((w : V) + g w)) z :=
+  contDiffAt_const.add (S.subtypeL.contDiff.contDiffAt.add
+    (hgz.comp (f := S.subtypeL) z S.subtypeL.contDiff.contDiffAt))
+
+/-- If `Y t → 0`, then `e⁻¹ (e p + Y t) → p` for the extended chart `e` at `p`. -/
+private theorem tendsto_extChartAt_symm_add {V N : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [TopologicalSpace N] [ChartedSpace V N] {p : N} {Y : ℝ → V} (hY : Tendsto Y atTop (𝓝 0)) :
+    Tendsto (fun t ↦ (extChartAt 𝓘(ℝ, V) p).symm (extChartAt 𝓘(ℝ, V) p p + Y t)) atTop (𝓝 p) := by
+  have h1 : Tendsto (fun t ↦ extChartAt 𝓘(ℝ, V) p p + Y t) atTop
+      (𝓝 (extChartAt 𝓘(ℝ, V) p p)) := by
+    simpa using hY.const_add (extChartAt 𝓘(ℝ, V) p p)
+  have h := (continuousAt_extChartAt_symm (I := 𝓘(ℝ, V)) p).tendsto.comp h1
+  simpa [Function.comp_def] using h
+
 /-- **The local stable disc of a nondegenerate critical point.** Let `p` be a nondegenerate
 critical point of the function of a Weinstein structure, and `A` the linearization of the
 Liouville field at `p`. Then `p` has a local stable disc over the stable subspace of `A`
@@ -404,7 +430,7 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
       (hW.contMDiff_field p).contDiffAt_mpullback_extChartAt_symm
       ((VectorField.mpullback_extChartAt_symm_self X p).trans hp0)
       (hA ▸ hXp.hasFDerivAt_mpullback_extChartAt_symm) hr₀
-  set e := extChartAt 𝓘(ℝ, E) p with he
+  set e := extChartAt 𝓘(ℝ, E) p
   set κ := centeredExtChartAt 𝓘(ℝ, E) p with hκ
   set S := A.stableSubspace
   have hPz (z : S) : P z = z :=
@@ -428,16 +454,12 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
     obtain ⟨-, -, hy0, -⟩ := hy z (hball z hz)
     simpa [hy0] using (horb z hz 0 le_rfl).1
   -- Where `g` is `C^m`, so is `ι`.
-  have hF (m : ℕ) (z : S) (hgz : ContDiffAt ℝ m g z) :
-      ContDiffAt ℝ m (fun w : S ↦ e p + ((w : E) + g w)) z :=
-    contDiffAt_const.add (S.subtypeL.contDiff.contDiffAt.add
-      (hgz.comp (f := S.subtypeL) z S.subtypeL.contDiff.contDiffAt))
   have hιC (m : ℕ) (z : S) (hz : z ∈ ball (0 : S) ρ) (hgz : ContDiffAt ℝ m g z) :
       ContMDiffAt 𝓘(ℝ, S) 𝓘(ℝ, E) m ι z := by
     have hsymm : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) m e.symm (e p + ((z : E) + g z)) :=
       (contMDiffAt_extChartAt_symm (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) (hq z hz)).of_le
         (by exact_mod_cast le_top)
-    exact hsymm.comp z (hF m z hgz).contMDiffAt
+    exact hsymm.comp z (contDiffAt_const_add_subtype_add (e p) hgz).contMDiffAt
   -- A confined forward solution that starts over the ball starts on the graph of `g`.
   have hgraph (c : ℝ → E) (hc : IsIntegralCurveOn c
       (fun _ w ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X (e p + w)) (Ici 0))
@@ -537,10 +559,7 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
     obtain ⟨hyi, hymaps, -⟩ := hy z (hball z hz)
     refine Flow.mem_stableSet.2 (Tendsto.congr' (f₁ := fun t ↦ e.symm (e p + y z t)) ?_ ?_)
     · filter_upwards [eventually_ge_atTop 0] with t ht using (horb z hz t ht).2.symm
-    · have h1 : Tendsto (fun t ↦ e p + y z t) atTop (𝓝 (e p)) := by
-        simpa using (htend _ hyi hymaps).const_add (e p)
-      have h := (continuousAt_extChartAt_symm (I := 𝓘(ℝ, E)) p).tendsto.comp h1
-      simpa [he, Function.comp_def] using h
+    · exact tendsto_extChartAt_symm_add (htend _ hyi hymaps)
   -- The image covers the stable set near `p`, at values of `f` close to `f p`.
   have hcov : ∃ U ∈ 𝓝 p, ∃ ε > 0,
       hW.flow.stableSet p ∩ U ∩ {x | f p - ε < f x} ⊆ ι '' ball 0 ρ := by
@@ -560,13 +579,8 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
           rw [← hW.flow_def]; exact (hcx t ht).1
       rwa [← hW.flow_def] at h
     have hY0 : Y 0 = κ x := by simp only [Y, Flow.map_zero_apply]
-    have hPY : ‖P (Y 0)‖ < ρ := by
-      have h1 : ‖P‖ * (ρ / (‖P‖ + 1)) < ρ := by
-        rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
-        nlinarith [norm_nonneg P]
-      calc ‖P (Y 0)‖ ≤ ‖P‖ * (ρ / (‖P‖ + 1)) :=
-            P.le_opNorm_of_le (by rw [hY0]; exact hxb.le.trans (min_le_right _ _))
-        _ < ρ := h1
+    have hPY : ‖P (Y 0)‖ < ρ :=
+      norm_apply_lt_of_norm_le_div hρ (by rw [hY0]; exact hxb.le.trans (min_le_right _ _))
     have hw := hgraph Y hYi (fun t ht ↦ mem_closedBall_zero_iff.2 (hcx t ht).2) hPY.le
     refine ⟨Q (Y 0), by simpa [hQP] using hPY, ?_⟩
     simp only [hι, hQP]
@@ -957,7 +971,7 @@ theorem interior_apply_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
     RoughForm.interior X ω.val (γ y) ![mfderiv I' 𝓘(ℝ, E) γ y v] = 0 := by
   rw [← mpullback_apply_one, hW.mpullback_interior_eq_zero_of_bounded hγ (hs ⟨y, rfl⟩)
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
-  rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [FunLike.coe_zero, Pi.zero_apply]
 
 /-- **Stable sets are isotropic.** Let `(ω, X, f)` be a Weinstein structure, `p` a nondegenerate
 critical point of `f`, and `γ : N → M` differentiable at `y`, with range in the stable set of
@@ -972,7 +986,7 @@ theorem apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet {p : M}
     ω.val (γ y) ![mfderiv I' 𝓘(ℝ, E) γ y v, mfderiv I' 𝓘(ℝ, E) γ y w] = 0 := by
   rw [← mpullback_apply_pair, hW.mpullback_eq_zero_of_bounded hγ (hs ⟨y, rfl⟩)
     (hW.exists_eventually_norm_mvfderiv_le_of_range_subset_stableSet hp hγ hs)]
-  rw [ContinuousAlternatingMap.coe_zero, Pi.zero_apply]
+  rw [FunLike.coe_zero, Pi.zero_apply]
 
 /-- **A stable disc is isotropic for every local form whose Liouville field is `X` along it.** Let
 `(ω, X, f)` be a Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f`, and

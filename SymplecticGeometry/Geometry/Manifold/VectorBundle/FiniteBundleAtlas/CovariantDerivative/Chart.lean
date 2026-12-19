@@ -24,18 +24,22 @@ Ceti's zeroth-order term of chart `i`, the reading of `cov` on the frame of char
 
 ## Main results
 
-* `IsCovariantDerivativeOn.coord_tangentHom_eq_fderiv_add_chartZeroOrder`: the chart formula.
-* `IsCovariantDerivativeOn.chartZeroOrder_apply_eq_coord_tangentHom`: on the image of chart `i`,
-  `Γᵢ v` is the reading of `cov` on the section that reads as the constant `v` in the
-  trivialization of chart `i`.
-* `IsCovariantDerivativeOn.fderiv_coordChangeL_add_chartZeroOrder`: on the overlap of two charts,
+The chart formula, the reading of `Γᵢ v` on the section that reads as the constant `v`, and the
+change of chart for a covariant derivative over the union of the two base sets are Tau Ceti's
+`IsCovariantDerivativeOn.coord_tangentHom_eq_fderiv_add_chartZeroOrder`,
+`IsCovariantDerivativeOn.chartZeroOrder_apply_eq_coord_tangentHom` and
+`IsCovariantDerivativeOn.fderiv_coordChangeL_add_chartZeroOrder`.
+
+* `SymplecticGeometry.IsCovariantDerivativeOn.fderiv_coordChangeL_add_chartZeroOrder`: on the
+  overlap of two charts, for a covariant derivative on each of the two base sets,
   `d (g v) + Γᵢ' (g v) = g ∘ Γᵢ v ∘ dτ`, for `g` the coordinate change of `V` and `τ` the chart
   transition.
 * `IsCovariantDerivativeOn.chartZeroOrder_apply_smul`: for a complex vector bundle, `Γᵢ` commutes
   with a complex scalar with which the covariant derivative commutes.
-* `IsCovariantDerivativeOn.contDiffOn_chartZeroOrder`,
-  `IsCovariantDerivativeOn.exists_norm_chartZeroOrder_apply_le`: the zeroth-order term of a `C^n`
-  covariant derivative is `C^n`, and bounded on the closure of the chart image.
+* `SymplecticGeometry.IsCovariantDerivativeOn.contDiffOn_chartZeroOrder`,
+  `IsCovariantDerivativeOn.exists_norm_chartZeroOrder_apply_le`: the zeroth-order term of a
+  covariant derivative that is `C^n` on an open set `u` is `C^n` over `u`, and bounded on the
+  closure of the chart image when `u` is everything.
 
 These adapt the proofs of Tau Ceti's
 `TauCeti.FiniteBundleAtlas.coord_tangentHom_eq_complexAntilinearPartL_fderiv_add_chartZeroOrder`,
@@ -76,48 +80,12 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (A : FiniteBundleAtlas E M F V)
   {cov : (Π x : M, V x) → Π x : M, TangentSpace 𝓘(ℝ, E) x →L[ℝ] V x}
 
-/-- **The chart formula.** In chart `i`, a covariant derivative on the base set of the
-trivialization of chart `i` reads as the derivative of the reading of the section plus the
-zeroth-order term `chartZeroOrder` applied to that reading. -/
-theorem coord_tangentHom_eq_fderiv_add_chartZeroOrder {i : Fin A.n}
-    (hcov : IsCovariantDerivativeOn F cov (A.triv i).baseSet) {z : E} (hz : z ∈ A.image i)
-    {s : Π x, V x} (hs : MDifferentiableAt 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, F))
-      (fun x ↦ TotalSpace.mk' F x (s x)) ((A.chart i).symm z)) :
-    A.tangentHom.coord i (cov s) z =
-      fderiv ℝ (A.coord i s) z + A.chartZeroOrder cov i z (A.coord i s z) := by
-  have hx : (A.chart i).symm z ∈ (A.triv i).baseSet :=
-    A.dom_subset_baseSet i (A.symm_mem_dom hz)
-  rw [FiniteBundleAtlas.coord_tangentHom,
-    Manifold.covariantDerivative_eq_frameCovariantDerivative_add_sum (finBasis ℝ F) hcov hx hs,
-    ← A.inCoordinates_frameCovariantDerivative (finBasis ℝ F) i hz hs]
-  ext v
-  simp only [ContinuousLinearMap.inCoordinates, FiniteBundleAtlas.chartZeroOrder_apply,
-    FiniteBundleAtlas.coord_tangentHom, ContinuousLinearMap.comp_apply,
-    add_apply, FunLike.coe_sum, Finset.sum_apply,
-    smul_apply, map_add, map_sum, map_smul, add_right_inj]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [(A.triv i).localFrameCoeff_eq_coeff hx, Basis.coord_apply, FiniteBundleAtlas.coord_def]
-
-/-- On the image of chart `i`, the zeroth-order term of chart `i` of a covariant derivative,
-applied to `v`, is the reading of the covariant derivative of the section that reads as the
-constant `v` in the trivialization of chart `i`. In particular it does not depend on the basis of
-`F` used to define it. -/
-theorem chartZeroOrder_apply_eq_coord_tangentHom {i : Fin A.n}
-    (hcov : IsCovariantDerivativeOn F cov (A.triv i).baseSet) {z : E} (hz : z ∈ A.image i)
-    (v : F) :
-    A.chartZeroOrder cov i z v = A.tangentHom.coord i (cov fun x ↦ (A.triv i).symm x v) z := by
-  have hc : A.coord i (fun x ↦ (A.triv i).symm x v) =ᶠ[𝓝 z] fun _ ↦ v := by
-    filter_upwards [(A.image i).isOpen.mem_nhds hz] with y hy using A.coord_triv_symm v hy
-  rw [hcov.coord_tangentHom_eq_fderiv_add_chartZeroOrder A hz
-    (Manifold.mdifferentiableAt_symm_of_mem_baseSet v
-      (A.dom_subset_baseSet i (A.symm_mem_dom hz))),
-    hc.fderiv_eq, fderiv_const_apply, zero_add, A.coord_triv_symm v hz]
-
 /-- **Change of chart.** On the overlap of charts `i` and `i'`, let `g` be the coordinate change of
 `V` from the trivialization of chart `i` to that of chart `i'`, read in chart `i'`, and let `τ` be
 the chart transition. For a covariant derivative on both base sets, the zeroth-order terms of the
 two charts are related by `d (g v) + Γᵢ' (g v) = g ∘ Γᵢ v ∘ dτ`. -/
-theorem fderiv_coordChangeL_add_chartZeroOrder {i i' : Fin A.n}
+theorem _root_.SymplecticGeometry.IsCovariantDerivativeOn.fderiv_coordChangeL_add_chartZeroOrder
+    {i i' : Fin A.n}
     (hcov : IsCovariantDerivativeOn F cov (A.triv i).baseSet)
     (hcov' : IsCovariantDerivativeOn F cov (A.triv i').baseSet) {z : E}
     (hz : z ∈ A.overlap i i') (v : F) :
@@ -139,9 +107,9 @@ theorem fderiv_coordChangeL_add_chartZeroOrder {i i' : Fin A.n}
     rw [A.coord_eq_coordChange _ hy,
       A.coord_triv_symm v (A.overlap_subset_image i' i (A.transition_mem_overlap hy))]
   rw [← hc.fderiv_eq, ← hc.eq_of_nhds,
-    ← hcov'.coord_tangentHom_eq_fderiv_add_chartZeroOrder A hz'
+    ← hcov'.coord_tangentHom_eq_fderiv_add_chartZeroOrder hz'
       (Manifold.mdifferentiableAt_symm_of_mem_baseSet v hx),
-    A.coord_tangentHom_eq_coordChange _ hz, hcov.chartZeroOrder_apply_eq_coord_tangentHom A hτ]
+    A.coord_tangentHom_eq_coordChange _ hz, hcov.chartZeroOrder_apply_eq_coord_tangentHom hτ]
 
 end Real
 
@@ -179,8 +147,8 @@ theorem chartZeroOrder_apply_smul {i : Fin A.n}
       (hσ.const_smul_section c) ((A.triv i).open_baseSet.mem_nhds hx) ?_
     filter_upwards [(A.triv i).open_baseSet.mem_nhds hx] with y hy
     rw [Pi.smul_apply, ← (A.triv i).coe_symmₗ (R := ℂ) hy, map_smul]
-  rw [hcov.chartZeroOrder_apply_eq_coord_tangentHom A hz,
-    hcov.chartZeroOrder_apply_eq_coord_tangentHom A hz,
+  rw [hcov.chartZeroOrder_apply_eq_coord_tangentHom hz,
+    hcov.chartZeroOrder_apply_eq_coord_tangentHom hz,
     FiniteBundleAtlas.coord_tangentHom, FiniteBundleAtlas.coord_tangentHom, heq, hc hx hσ]
   exact ContinuousLinearMap.inCoordinates_smul _ _
 
@@ -202,7 +170,8 @@ variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
 /-- **Smoothness of the zeroth-order term.** If a covariant derivative on an open set `u` is `C^n`
 there, its zeroth-order term in chart `i` is `C^n` on the points of the chart target lying over
 `u` and the base set of the trivialization of chart `i`. -/
-theorem contDiffOn_chartZeroOrder {u : Set M} (hcov : IsCovariantDerivativeOn F cov u)
+theorem _root_.SymplecticGeometry.IsCovariantDerivativeOn.contDiffOn_chartZeroOrder {u : Set M}
+    (hcov : IsCovariantDerivativeOn F cov u)
     (hcovs : ContMDiffCovariantDerivativeOn F n cov u) (hu : IsOpen u) (i : Fin A.n) :
     ContDiffOn ℝ n (A.chartZeroOrder cov i)
       ((A.chart i).target ∩ (A.chart i).symm ⁻¹' ((A.triv i).baseSet ∩ u)) := by
@@ -237,7 +206,8 @@ derivative on `M` which is `C^n` is bounded on the closure of the image of chart
 theorem exists_norm_chartZeroOrder_apply_le (hcov : IsCovariantDerivativeOn F cov univ)
     (hcovs : ContMDiffCovariantDerivativeOn F n cov univ) (i : Fin A.n) :
     ∃ C, ∀ z ∈ closure (A.image i : Set E), ∀ v, ‖A.chartZeroOrder cov i z v‖ ≤ C * ‖v‖ := by
-  have hc := (hcov.contDiffOn_chartZeroOrder A hcovs isOpen_univ i).continuousOn
+  have hc := (SymplecticGeometry.IsCovariantDerivativeOn.contDiffOn_chartZeroOrder A hcov hcovs
+    isOpen_univ i).continuousOn
   rw [inter_univ] at hc
   obtain ⟨C, hC⟩ := (A.isCompact_chart_image_closure_dom i).exists_bound_of_continuousOn
     (f := A.chartZeroOrder cov i) (hc.mono (A.chart_image_closure_dom_subset i))

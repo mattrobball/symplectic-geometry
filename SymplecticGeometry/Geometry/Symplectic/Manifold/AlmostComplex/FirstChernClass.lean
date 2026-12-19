@@ -109,7 +109,7 @@ theorem firstChernClass_pullback_eq_add [T2Space M] [SigmaCompactSpace M]
     [Fact (finrank ℝ P = 2 * finrank ℂ Gν)] :
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
-    TopCat.singularCohomologyMap (TopCat.ofHom (f : C(M, X))) 2
+    TopCat.singularCohomologyMap (TopCat.ofHom f.toContinuousMap) 2
         (firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) =
       firstChernClass G' (j.toContMDiff ⊤).toContinuousComplexStructure.Fiber +
         firstChernClass Gν (f.normalComplexStructure hn J hdim fun x ↦
@@ -123,7 +123,7 @@ theorem firstChernClass_pullback_eq_add [T2Space M] [SigmaCompactSpace M]
     ⟨by rw [finrank_prod, finrank_prod, Fact.out (p := finrank ℝ E' = 2 * finrank ℂ G'),
       Fact.out (p := finrank ℝ P = 2 * finrank ℂ Gν), mul_add]⟩
   have hJ x := mapsTo_tangentRange_of_isPseudoholomorphicAt hn (hf.isPseudoholomorphicAt x)
-  obtain ⟨ω, hω⟩ := (J.pullbackComplexStructure f f.contMDiff).exists_compatible
+  obtain ⟨ω, hω⟩ := (J.sgPullbackComplexStructure f f.contMDiff).exists_compatible
   have hΦ := contMDiff_normalSplitting hdim hJ hω.tames
   rw [← ContMDiffComplexStructure.toContinuousComplexStructure_tangentEquiv_symm,
     ← ContMDiffComplexStructure.firstChernClass_pullback G _ f f.contMDiff,

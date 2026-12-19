@@ -359,8 +359,8 @@ theorem coe_diffPlusEquivRoundDiffPlus_symm_apply (φ : roundDiffPlus) :
 `diffPlusPolarRetraction` of `diffPlus`, carried to the round sphere by
 `diffPlusEquivRoundDiffPlus`. -/
 noncomputable def roundDiffPlusPolarRetraction : C(roundDiffPlus, roundDiffPlus) :=
-  (diffPlusEquivRoundDiffPlus : C(diffPlus, roundDiffPlus)).comp
-    (diffPlusPolarRetraction.comp (diffPlusEquivRoundDiffPlus.symm : C(roundDiffPlus, diffPlus)))
+  diffPlusEquivRoundDiffPlus.toHomeomorph.toContinuousMap.comp
+    (diffPlusPolarRetraction.comp diffPlusEquivRoundDiffPlus.symm.toHomeomorph.toContinuousMap)
 
 /-- The retraction of `roundDiffPlus` is the conjugate, by `roundSphereDiffeomorph`, of the
 retraction of `diffPlus` applied to the conjugate of `φ` on the Riemann sphere. -/
@@ -371,7 +371,8 @@ theorem coe_roundDiffPlusPolarRetraction_apply (φ : roundDiffPlus) :
       Diffeomorph.diffCongr roundSphereDiffeomorph
         (diffPlusPolarRetraction (diffPlusEquivRoundDiffPlus.symm φ)) := by
   rw [roundDiffPlusPolarRetraction, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
-    ContinuousMap.coe_ofClass, ContinuousMap.coe_ofClass, coe_diffPlusEquivRoundDiffPlus_apply]
+    Homeomorph.coe_toContinuousMap, Homeomorph.coe_toContinuousMap]
+  exact coe_diffPlusEquivRoundDiffPlus_apply _
 
 /-- The retraction of `roundDiffPlus` takes its values in the rotations `SO(3)`. -/
 theorem coe_roundDiffPlusPolarRetraction_mem_range (φ : roundDiffPlus) :
@@ -401,8 +402,8 @@ noncomputable def roundDiffPlusPolarHomotopy :
       {φ | (φ : TauCeti.Diff (𝓡 2) (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) ∞) ∈
         (specialOrthogonalToDiffSphere 2 ∞).range} :=
   (((diffPlusPolarHomotopy.precomp
-      (diffPlusEquivRoundDiffPlus.symm : C(roundDiffPlus, diffPlus))).compContinuousMap
-        (diffPlusEquivRoundDiffPlus : C(diffPlus, roundDiffPlus))).mono
+      diffPlusEquivRoundDiffPlus.symm.toHomeomorph.toContinuousMap).compContinuousMap
+        diffPlusEquivRoundDiffPlus.toHomeomorph.toContinuousMap).mono
     fun φ hφ ↦
       (coe_mem_range_specialOrthogonalToDiffSphere_iff_symm_mem_rotationSubgroup φ).1 hφ).cast
     (ContinuousMap.ext fun φ ↦ diffPlusEquivRoundDiffPlus.apply_symm_apply φ)
@@ -478,17 +479,18 @@ the orientation-preserving diffeomorphisms of the unit sphere of `ℝ³` is a ho
 equivalence. -/
 noncomputable def specialOrthogonalHomotopyEquivRoundDiffPlus :
     ContinuousMap.HomotopyEquiv (specialOrthogonalGroup (Fin 3) ℝ) roundDiffPlus :=
-  .ofDeformationRetraction specialOrthogonalToRoundDiffPlus roundDiffPlusToSpecialOrthogonal
+  .ofDeformationRetraction specialOrthogonalToRoundDiffPlus.toContinuousMap
+    roundDiffPlusToSpecialOrthogonal
     roundDiffPlusToSpecialOrthogonal_specialOrthogonalToRoundDiffPlus <| by
-      rw [show (specialOrthogonalToRoundDiffPlus :
-          C(specialOrthogonalGroup (Fin 3) ℝ, roundDiffPlus)).comp
+      rw [show specialOrthogonalToRoundDiffPlus.toContinuousMap.comp
             roundDiffPlusToSpecialOrthogonal = roundDiffPlusPolarRetraction from
           ContinuousMap.ext specialOrthogonalToRoundDiffPlus_roundDiffPlusToSpecialOrthogonal]
       exact ⟨roundDiffPlusPolarHomotopy.toHomotopy.symm⟩
 
 /-- The map of `specialOrthogonalHomotopyEquivRoundDiffPlus` is the inclusion of `SO(3)`. -/
 theorem specialOrthogonalHomotopyEquivRoundDiffPlus_toFun :
-    specialOrthogonalHomotopyEquivRoundDiffPlus.toFun = specialOrthogonalToRoundDiffPlus :=
+    specialOrthogonalHomotopyEquivRoundDiffPlus.toFun =
+      specialOrthogonalToRoundDiffPlus.toContinuousMap :=
   ContinuousMap.HomotopyEquiv.ofDeformationRetraction_toFun _ _ _ _
 
 /-- `Diff⁺(S²)` of the round sphere is path connected: it is homotopy equivalent to the path

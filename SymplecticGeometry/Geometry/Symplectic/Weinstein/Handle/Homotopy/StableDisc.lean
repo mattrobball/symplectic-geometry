@@ -485,6 +485,46 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
     · rw [Diffeotopy.timeSlice_apply, hχN₁ 1 x hx, hf'N x (hN₁N hx)]
 
 
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] [T2Space M] in
+/-- The functions of a homotopy `ft` with the critical points of `f`, followed by `ft 1` pulled
+back along a diffeotopy `χ` fixing every critical point of `f`, keep the critical points of `f`. -/
+private theorem criticalPoints_collaredConcat_comp_symm (χ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M)
+    (ft : unitInterval → M → ℝ)
+    (hcrit : ∀ t, criticalPoints 𝓘(ℝ, E) (ft t) = criticalPoints 𝓘(ℝ, E) f)
+    (hχZ : ∀ (t : unitInterval) (x : M), x ∈ criticalPoints 𝓘(ℝ, E) f → χ (t, x) = x)
+    (t : unitInterval) :
+    criticalPoints 𝓘(ℝ, E) (collaredConcat ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t) =
+      criticalPoints 𝓘(ℝ, E) f := by
+  ext x
+  obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
+  · rw [hs, hcrit s]
+  · rw [hs, ((χ.symm.timeSlice s).isLocalDiffeomorph x).mem_criticalPoints_comp_iff (by simp),
+      hcrit 1, Diffeotopy.timeSlice_apply]
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · have hx : x = χ.symm (s, x) := (χ.apply_symm_apply_mk s x).symm.trans (hχZ s _ h)
+      rwa [← hx] at h
+    · rwa [χ.symm_apply_eq_self_iff.2 (hχZ s x h)]
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] [T2Space M] in
+/-- If the functions of a homotopy `ft` map `C₀ ∪ C₁` into `K`, and a diffeotopy `χ` fixes every
+point off `C₀`, then `ft` followed by `ft 1` pulled back along `χ` maps `C₀ ∪ C₁` into `K`. -/
+private theorem image_collaredConcat_comp_symm_subset (χ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M)
+    (ft : unitInterval → M → ℝ) {C₀ C₁ : Set M} {K : Set ℝ}
+    (hHC : ∀ (s : unitInterval) (w : M), w ∈ C₀ ∪ C₁ → ft s w ∈ K)
+    (hχC₀ : ∀ (t : unitInterval) (x : M), x ∉ C₀ → χ (t, x) = x) (t : unitInterval) :
+    collaredConcat ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t '' (C₀ ∪ C₁) ⊆ K := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
+  · rw [hs]
+    exact hHC s x hx
+  · rw [hs, Function.comp_apply, Diffeotopy.timeSlice_apply]
+    refine hHC 1 _ ?_
+    by_cases hx₀ : x ∈ C₀
+    · rw [← Diffeotopy.symm_timeSlice_apply]
+      exact .inl (Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem (hχC₀ s) hx₀)
+    · rw [χ.symm_apply_eq_self_iff.2 (hχC₀ s x hx₀)]
+      exact hx
+
 /-- **The normal form of a Weinstein structure near a disc in a stable set.** Let `(ω, X, f)` be a
 Weinstein structure on `M`, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth
 embedding with `finrank ℝ F` the Morse index of `p` and `ι '' ball 0 r ⊆ hW.flow.stableSet p` for
@@ -712,27 +752,9 @@ theorem exists_isWeinsteinHomotopy_eq_nhdsSet_of_subset_stableSet
     · rw [Function.comp_apply, hχ₁symm, hfz, Function.comp_apply, χ₁.apply_symm_apply,
         hg'U x hxU]
   · -- The critical points: those of step 3 are those of `f`, and `χ` fixes each of them.
-    ext x
-    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
-    · rw [hs, hcrit s]
-    · rw [hs, ((χ.symm.timeSlice s).isLocalDiffeomorph x).mem_criticalPoints_comp_iff (by simp),
-        hcrit 1, Diffeotopy.timeSlice_apply]
-      refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-      · have hx : x = χ.symm (s, x) := (χ.apply_symm_apply_mk s x).symm.trans (hχZ s _ h)
-        rwa [← hx] at h
-      · rwa [χ.symm_apply_eq_self_iff.2 (hχZ s x h)]
+    exact criticalPoints_collaredConcat_comp_symm χ ft hcrit hχZ t
   · -- The barrier on `C₀ ∪ C₁`.
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨s, hs⟩ | ⟨s, hs⟩ := exists_collaredConcat_eq ft (fun t ↦ ft 1 ∘ χ.symm.timeSlice t) t
-    · rw [hs]
-      exact hHC s x hx
-    · rw [hs, Function.comp_apply, Diffeotopy.timeSlice_apply]
-      refine hHC 1 _ ?_
-      by_cases hx₀ : x ∈ C₀
-      · rw [← Diffeotopy.symm_timeSlice_apply]
-        exact .inl (Diffeotopy.mapsTo_symm_timeSlice_of_forall_notMem (hχC₀ s) hx₀)
-      · rw [χ.symm_apply_eq_self_iff.2 (hχC₀ s x hx₀)]
-        exact hx
+    exact image_collaredConcat_comp_symm_subset χ ft hHC hχC₀ t
 
 end IsWeinsteinStructure
 

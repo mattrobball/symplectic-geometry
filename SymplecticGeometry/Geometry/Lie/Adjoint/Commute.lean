@@ -53,11 +53,13 @@ theorem map_tangentAd_apply_of_map_lie [PreconnectedSpace G]
     { carrier := {g | ∀ y, J (tangentAd (I := I) g y) = tangentAd (I := I) g (J y)}
       mul_mem' := fun {a b} ha hb y ↦ by
         rw [Set.mem_ofPred_eq] at ha hb
-        rw [tangentAd_mul, LieEquiv.trans_apply, LieEquiv.trans_apply, ha, hb]
+        rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
       one_mem' := fun y ↦ by simp
       inv_mem' := fun {a} ha y ↦ by
         rw [Set.mem_ofPred_eq] at ha
-        rw [tangentAd_inv, eq_comm, LieEquiv.symm_apply_eq, ← ha, LieEquiv.apply_symm_apply] }
+        rw [map_inv]
+        change J ((tangentAd (I := I) a).symm y) = (tangentAd (I := I) a).symm (J y)
+        rw [eq_comm, LieEquiv.symm_apply_eq, ← ha, LieEquiv.apply_symm_apply] }
   have hexp : Set.range (lieExp (I := I) (G := G)) ⊆ S := by
     rintro _ ⟨X, rfl⟩ y
     rw [lieExp_eq_mulInvariantExp]

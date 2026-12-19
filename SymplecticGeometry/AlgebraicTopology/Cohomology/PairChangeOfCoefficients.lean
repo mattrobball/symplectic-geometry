@@ -351,11 +351,17 @@ theorem singularCohomologyπ_uliftIntegralCohomologyEquiv (P : TopPair.{0}) (n :
     ← ConcreteCategory.comp_apply, ← singularCohomologyπ_singularCohomologyChainCoefficientMap,
     ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply (singularCohomologyValueMap ..),
     ← singularCohomologyπ_singularCohomologyValueMap, ConcreteCategory.comp_apply,
-    TopCat.integralCohomologyEquiv_apply, TopCat.uliftIntegralCohomologyIso_hom, Iso.symm_hom,
+    TopCat.integralCohomologyEquiv_apply, TopCat.uliftIntegralCohomologyIso_hom,
     integralCoeffIso_inv_eq_uliftIntIso_inv]
-  -- The two sides differ only in writing the coefficients `ℤ` as `ModuleCat.of ℤ ℤ` or as the
-  -- unit `𝟙_ (ModuleCat ℤ)`, which Mathlib defines to be it.
-  rfl
+  -- The change of linear structure commutes with the change of chain coefficients; the two sides
+  -- then differ only in writing the coefficients `ℤ` as `ModuleCat.of ℤ ℤ` or as the unit
+  -- `𝟙_ (ModuleCat ℤ)`, which Mathlib defines to be it.
+  rw [TopCat.singularCohomologyLinearCongr_apply]
+  exact (ConcreteCategory.comp_apply _ _ _).symm.trans
+    ((ConcreteCategory.congr_hom
+      (TopCat.singularCohomologyChainCoefficientMap_comp_eqToHom (C := ModuleCat.{0} ℤ) P.fst ℤ
+        _ _ (Subsingleton.elim _ _) (ModuleCat.of ℤ ℤ) uliftIntIso.inv n) _).trans
+      (ConcreteCategory.comp_apply _ _ _))
 
 end ULiftInt
 

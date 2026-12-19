@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.PullbackGroupoid
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
 # Immersions, smooth embeddings and tangent images for a pulled-back atlas
@@ -99,7 +100,8 @@ theorem range_mfderiv_comp_pullbackChartedSpace (e : M' ≃ₜ M) (f : M → N) 
     LinearMap.range (mfderiv I J (f ∘ e) x).toLinearMap =
       LinearMap.range (mfderiv I J f (e x)).toLinearMap := by
   let := e.pullbackChartedSpace (H := H)
-  have h := (e.pullbackDiffeomorph I 1).range_mfderiv_comp_diffeomorph (K := J) one_ne_zero f x
+  have h := ((e.pullbackDiffeomorph I 1).isLocalDiffeomorph x).range_mfderiv_comp (I' := J)
+    (g := f) one_ne_zero
   rwa [coe_pullbackDiffeomorph] at h
 
 end Homeomorph

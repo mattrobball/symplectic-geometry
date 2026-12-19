@@ -209,7 +209,7 @@ theorem isSymm_num_mul_inv_denom {Ψ : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hΨ 
     (Z : SiegelUpperHalfSpace ι) : (num Ψ Z * (denom Ψ Z)⁻¹).IsSymm := by
   have hMN : (num Ψ Z)ᵀ * denom Ψ Z = (denom Ψ Z)ᵀ * num Ψ Z :=
     sub_eq_zero.1 (by rw [transpose_num_mul_denom_sub hΨ, Z.isSymm.eq, sub_self])
-  exact isSymm_mul_nonsing_inv_of_transpose_mul_eq hMN
+  exact isSymm_mul_nonsing_inv_of_transpose_mul_eq hMN.symm
 
 /-- For symplectic `Ψ` and `Z` in the Siegel upper half space, the imaginary part of
 `(AZ + B)(CZ + D)⁻¹` is `(CZ + D)⁻ᴴ (Im Z) (CZ + D)⁻¹`. -/

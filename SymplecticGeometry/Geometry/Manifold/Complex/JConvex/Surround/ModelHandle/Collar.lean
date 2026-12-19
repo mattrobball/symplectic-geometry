@@ -179,6 +179,33 @@ private theorem neg_le_glueShapeLevel_and_lt_neg_one_iff_of_mem_collar
     · push Not at h
       linarith [h.2 ht.le]
 
+/-- The set of the `q` with `q.2 < t₀` and `f q ^ 2 < q.2`, or with `θ < q.2` and
+`q.1 < G q.2 + u`, is open for continuous `f` and `G`, and its closure lies in the set given by
+the same inequalities made weak. -/
+private theorem isOpen_and_mem_closure_collarSet {f : ℝ × ℝ → ℝ} {G : ℝ → ℝ} (hf : Continuous f)
+    (hG : Continuous G) (t₀ θ u : ℝ) :
+    IsOpen ({q : ℝ × ℝ | q.2 < t₀ ∧ f q ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u}) ∧
+      ∀ q ∈ closure ({q : ℝ × ℝ | q.2 < t₀ ∧ f q ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u}),
+        q.2 ≤ t₀ ∧ f q ^ 2 ≤ q.2 ∨ θ ≤ q.2 ∧ q.1 ≤ G q.2 + u := by
+  refine ⟨((isOpen_lt continuous_snd continuous_const).inter
+    (isOpen_lt (hf.pow 2) continuous_snd)).union ((isOpen_lt continuous_const continuous_snd).inter
+      (isOpen_lt continuous_fst ((hG.comp continuous_snd).add continuous_const))),
+    fun q hq ↦ closure_minimal
+      (t := {q : ℝ × ℝ | q.2 ≤ t₀ ∧ f q ^ 2 ≤ q.2} ∪ {q | θ ≤ q.2 ∧ q.1 ≤ G q.2 + u}) ?_ ?_ hq⟩
+  · exact union_subset_union (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩) (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩)
+  · exact ((isClosed_le continuous_snd continuous_const).inter
+      (isClosed_le (hf.pow 2) continuous_snd)).union
+      ((isClosed_le continuous_const continuous_snd).inter
+        (isClosed_le continuous_fst ((hG.comp continuous_snd).add continuous_const)))
+
+/-- For `0 ≤ t ≤ γ ²`, the products of `t` and `γ ²` with `64` and with `max 64 a` compare as
+expected. -/
+private theorem mul_le_max_mul_sq (a : ℝ) {t γ : ℝ} (ht₀ : 0 ≤ t) (ht : t ≤ γ ^ 2) :
+    max 64 a * t ≤ max 64 a * γ ^ 2 ∧ 64 * t ≤ max 64 a * t ∧ 64 * γ ^ 2 ≤ max 64 a * γ ^ 2 :=
+  have hm₀ : (64 : ℝ) ≤ max 64 a := le_max_left _ _
+  ⟨mul_le_mul_of_nonneg_left ht (by linarith), mul_le_mul_of_nonneg_right hm₀ ht₀,
+    mul_le_mul_of_nonneg_right hm₀ (sq_nonneg γ)⟩
+
 /-- **The level function of the model handle on an open set around `Ωext`**, the function of
 Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), and the function part of their Corollary 4.3. For
 `1 < a`, `0 < γ`, `0 < σ` and every small `δ > 0`, there are `γ' > δ` and a height `t₁` with
@@ -295,31 +322,16 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
     {q | q.2 < t₀ ∧ ρ u₃ √q.1 ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u₃}
   have hc : Continuous fun q : ℝ × ℝ ↦ ρ u₃ √q.1 :=
     (hρ3.comp_continuous Real.continuous_sqrt fun x ↦ Real.sqrt_nonneg x).comp continuous_fst
-  have hΩ₀ : IsOpen Ω₀ :=
-    ((isOpen_lt continuous_snd continuous_const).inter
-      (isOpen_lt (hc.pow 2) continuous_snd)).union
-      ((isOpen_lt continuous_const continuous_snd).inter
-        (isOpen_lt continuous_fst ((hG.continuous.comp continuous_snd).add continuous_const)))
-  -- The closure of `Ω₀` lies in the closed set given by the same inequalities, made weak.
-  have hcl : ∀ q ∈ closure Ω₀,
-      q.2 ≤ t₀ ∧ ρ u₃ √q.1 ^ 2 ≤ q.2 ∨ θ ≤ q.2 ∧ q.1 ≤ G q.2 + u₃ := fun q hq ↦
-    closure_minimal (s := Ω₀)
-      (t := {q | q.2 ≤ t₀ ∧ ρ u₃ √q.1 ^ 2 ≤ q.2} ∪ {q | θ ≤ q.2 ∧ q.1 ≤ G q.2 + u₃})
-      (union_subset_union (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩) (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩))
-      (((isClosed_le continuous_snd continuous_const).inter
-        (isClosed_le (hc.pow 2) continuous_snd)).union
-        ((isClosed_le continuous_const continuous_snd).inter
-          (isClosed_le continuous_fst ((hG.continuous.comp continuous_snd).add continuous_const))))
-      hq
+  obtain ⟨hΩ₀, hcl⟩ : IsOpen Ω₀ ∧ ∀ q ∈ closure Ω₀,
+      q.2 ≤ t₀ ∧ ρ u₃ √q.1 ^ 2 ≤ q.2 ∨ θ ≤ q.2 ∧ q.1 ≤ G q.2 + u₃ :=
+    isOpen_and_mem_closure_collarSet hc hG.continuous t₀ θ u₃
   have hA0 := strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT₀ hTu le_rfl h1 h3 hu₃₁
   simp only [Real.sqrt_zero] at hA0
   have hρδ : ρ 1 0 ^ 2 < δ ^ 2 := pow_lt_pow_left₀ hρ1 hρ1pos.le two_ne_zero
   -- The leaf `u₃` does not decrease in `R`.
-  have hmono : MonotoneOn (ρ u₃) (Ici 0) := by
-    have hd : DifferentiableOn ℝ (ρ u₃) (Ioi 0) :=
-      (hρs.uncurry_left u₃ h3).differentiableOn (by simp)
-    exact monotoneOn_of_deriv_nonneg (convex_Ici 0) hρ3 (by rwa [interior_Ici])
-      fun R hR ↦ (hρc u₃ h3 R (by rwa [interior_Ici] at hR)).2.2
+  have hmono : MonotoneOn (ρ u₃) (Ici 0) := monotoneOn_of_deriv_nonneg (convex_Ici 0) hρ3
+    (by rw [interior_Ici]; exact (hρs.uncurry_left u₃ h3).differentiableOn (by simp))
+    fun R hR ↦ (hρc u₃ h3 R (by rwa [interior_Ici] at hR)).2.2
   refine ⟨γ', t₀, hγ', hδγ, by linarith, ht₀γ, u₂, hu₂, hu₂γ, ε, hε, σ₀, hσ₀, ρ, T, hρs, hρc,
     hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ1pos, hρ1, δ₁, hδ₁, by linarith, G, hG,
     hG₆₄, hGa, fun t ht ↦ by rw [min_comm, max_comm]; exact hGb t ht,
@@ -378,11 +390,7 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
   · -- Below `γ ²`, `Ω` lies below the line `s = max 64 a * γ ² + u₃`.
     have hq₁ := shape_fst_nonneg p
     have hq₂ := shape_snd_nonneg p
-    have hm₀ : (64 : ℝ) ≤ max 64 a := le_max_left _ _
-    have hm : max 64 a * (shape p).2 ≤ max 64 a * γ ^ 2 :=
-      mul_le_mul_of_nonneg_left ht (by linarith)
-    have h64 : 64 * (shape p).2 ≤ max 64 a * (shape p).2 := mul_le_mul_of_nonneg_right hm₀ hq₂
-    have h64γ : 64 * γ ^ 2 ≤ max 64 a * γ ^ 2 := mul_le_mul_of_nonneg_right hm₀ (sq_nonneg γ)
+    obtain ⟨hm, h64, h64γ⟩ := mul_le_max_mul_sq a hq₂ ht
     rcases mem_preimage.1 hp with ⟨-, h⟩ | ⟨-, h⟩
     · rcases cylinderLeaf_sq_eq_or_lt hδ hδγ h3 hε.le hpos hρu hρT₀ hTu hstd₀ hstd hq₁ with
         ⟨-, h'⟩ | ⟨-, h'⟩
